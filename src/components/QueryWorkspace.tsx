@@ -18,29 +18,23 @@ import {
 type QueryWorkspaceProps = {
   error: string;
   isComplete: boolean;
-  onContinue: () => void;
   onQueryChange: (query: string) => void;
   onRevealToggle: () => void;
   onRun: (action: "test" | "submit") => void;
   query: string;
   revealedQuery: string;
   result: QueryResult | null;
-  showNextAction: boolean;
-  isFinalObjective: boolean;
 };
 
 export function QueryWorkspace({
   error,
   isComplete,
-  isFinalObjective,
-  onContinue,
   onQueryChange,
   onRevealToggle,
   onRun,
   query,
   revealedQuery,
   result,
-  showNextAction,
 }: QueryWorkspaceProps) {
   return (
     <EditorPanel>
@@ -78,12 +72,7 @@ export function QueryWorkspace({
         )}
       </EditorSurface>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <ResultsPanel
-        isFinalObjective={isFinalObjective}
-        onContinue={onContinue}
-        result={result}
-        showNextAction={showNextAction}
-      />
+      <ResultsPanel result={result} />
     </EditorPanel>
   );
 }
@@ -161,19 +150,6 @@ const EmptyMessage = styled(Body)`
   color: #969d90;
 `;
 
-const ContinueRow = styled(Inline)`
-  justify-content: space-between;
-  padding: 16px 18px;
-  border-top: 1px solid #31372e;
-  color: #c3c6bd;
-  font-size: 0.85rem;
-
-  @media (max-width: 720px) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-`;
-
 const TableScroll = styled.div`
   overflow: auto;
 `;
@@ -202,17 +178,7 @@ const ResultTableCell = styled(TableCell)`
   white-space: nowrap;
 `;
 
-function ResultsPanel({
-  isFinalObjective,
-  onContinue,
-  result,
-  showNextAction,
-}: {
-  isFinalObjective: boolean;
-  onContinue: () => void;
-  result: QueryResult | null;
-  showNextAction: boolean;
-}) {
+function ResultsPanel({ result }: { result: QueryResult | null }) {
   return (
     <ResultsPanelContainer>
       <ResultsHeading>
@@ -225,18 +191,6 @@ function ResultsPanel({
         <EmptyMessage>
           Test a query to inspect its output, then submit when ready.
         </EmptyMessage>
-      )}
-      {showNextAction && (
-        <ContinueRow $gap="16px">
-          <Body>
-            {isFinalObjective
-              ? "All findings are confirmed."
-              : "This finding unlocks the next lead."}
-          </Body>
-          <PrimaryButton onClick={onContinue}>
-            {isFinalObjective ? "Close case" : "Continue investigation"}
-          </PrimaryButton>
-        </ContinueRow>
       )}
     </ResultsPanelContainer>
   );

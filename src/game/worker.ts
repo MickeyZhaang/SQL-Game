@@ -13,8 +13,8 @@ type Value = string | number | null;
 type ExpectedResult = { values: Value[][]; order: Objective["order"] };
 
 let database: Database | undefined;
-let expectedResults = new Map<string, ExpectedResult>();
-let solutions = new Map<string, string>();
+let expectedResult: ExpectedResult | undefined;
+let solution = "";
 
 function send(message: WorkerMessage) {
   self.postMessage(message);
@@ -98,16 +98,13 @@ async function initialize(seed: string, mode: Difficulty) {
     rows.forEach((row) => statement?.run(row));
     statement?.free();
   });
-  solutions = generated.solutions;
-  expectedResults = new Map(
-    generated.world.objectives.map((objective) => {
-      const result = database?.exec(solutions.get(objective.id) ?? "")[0];
-      return [
-        objective.id,
-        { values: (result?.values ?? []) as Value[][], order: objective.order },
-      ];
-    }),
-  );
+  solution = generated.solution;
+  const { objective } = generated.world;
+  const result = database.exec(solution)[0];
+  expectedResult = {
+    values: (result?.values ?? []) as Value[][],
+    order: objective.order,
+  };
   send({
     type: "progress",
     label: "Preparing the investigation",
@@ -116,18 +113,17 @@ async function initialize(seed: string, mode: Difficulty) {
   send({ type: "ready", world: generated.world });
 }
 
-function execute(objectiveId: string, query: string, submitted: boolean) {
+function execute(query: string, submitted: boolean) {
   if (!database) throw new Error("The workspace is still loading.");
   if (!/^(SELECT|WITH)\b/i.test(query.trim()))
     throw new Error(
       "Only read-only SELECT queries can be tested or submitted.",
     );
-  const expected = expectedResults.get(objectiveId);
+  const expected = expectedResult;
   if (!expected) throw new Error("This investigation step is unavailable.");
   const statement = database.exec(query)[0];
   const values = (statement?.values ?? []) as Value[][];
   const result: QueryResult = {
-    objectiveId,
     submitted,
     columns: statement?.columns ?? [],
     values,
@@ -136,10 +132,9 @@ function execute(objectiveId: string, query: string, submitted: boolean) {
   send({ type: "result", result });
 }
 
-function reveal(objectiveId: string) {
-  const query = solutions.get(objectiveId);
-  if (!query) throw new Error("This solution is unavailable.");
-  send({ type: "solution", objectiveId, query: formatSolution(query) });
+function reveal() {
+  if (!solution) throw new Error("This solution is unavailable.");
+  send({ type: "solution", query: formatSolution(solution) });
 }
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
@@ -156,13 +151,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     return;
   }
   try {
-    if (event.data.type === "reveal") reveal(event.data.objectiveId);
-    else
-      execute(
-        event.data.objectiveId,
-        event.data.query,
-        event.data.type === "submit",
-      );
+    if (event.data.type === "reveal") reveal();
+    else execute(event.data.query, event.data.type === "submit");
   } catch (error) {
     send({
       type: "error",

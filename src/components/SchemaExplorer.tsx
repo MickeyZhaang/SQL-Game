@@ -4,16 +4,11 @@ import { Eyebrow } from "./ui/Eyebrow";
 import { Body, HeadingThree, Inline, UnorderedList } from "./ui/Structure";
 
 type SchemaExplorerProps = {
-  completedCount: number;
-  objectiveCount: number;
+  isComplete: boolean;
   tables: TableDefinition[];
 };
 
-export function SchemaExplorer({
-  completedCount,
-  objectiveCount,
-  tables,
-}: SchemaExplorerProps) {
+export function SchemaExplorer({ isComplete, tables }: SchemaExplorerProps) {
   return (
     <Schema>
       <SchemaHeading>
@@ -21,10 +16,8 @@ export function SchemaExplorer({
         <DatabaseEngine>SQLite</DatabaseEngine>
       </SchemaHeading>
       <FindingCount>
-        <FindingLabel>Findings</FindingLabel>
-        <FindingValue>
-          {completedCount} / {objectiveCount}
-        </FindingValue>
+        <FindingLabel>Investigation</FindingLabel>
+        <FindingValue>{isComplete ? "Closed" : "Open"}</FindingValue>
       </FindingCount>
       {tables.map((table) => (
         <TableCard key={table.name}>

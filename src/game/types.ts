@@ -36,11 +36,10 @@ export type World = {
   caseStory: string;
   mode: Difficulty;
   tables: TableDefinition[];
-  objectives: Objective[];
+  objective: Objective;
 };
 
 export type QueryResult = {
-  objectiveId: string;
   submitted: boolean;
   columns: string[];
   values: Array<Array<string | number | null>>;
@@ -51,11 +50,11 @@ export type WorkerMessage =
   | { type: "progress"; label: string; progress: number }
   | { type: "ready"; world: World }
   | { type: "result"; result: QueryResult }
-  | { type: "solution"; objectiveId: string; query: string }
+  | { type: "solution"; query: string }
   | { type: "error"; message: string };
 
 export type WorkerRequest =
   | { type: "initialize"; seed: string; mode: Difficulty }
-  | { type: "test"; objectiveId: string; query: string }
-  | { type: "submit"; objectiveId: string; query: string }
-  | { type: "reveal"; objectiveId: string };
+  | { type: "test"; query: string }
+  | { type: "submit"; query: string }
+  | { type: "reveal" };

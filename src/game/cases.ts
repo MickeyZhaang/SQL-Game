@@ -12,7 +12,7 @@ type TableLoad = { create: string; insert: string; rows: Value[][] };
 export type GeneratedCase = {
   world: World;
   loads: TableLoad[];
-  solutions: Map<string, string>;
+  solution: string;
 };
 
 export function hash(seed: string) {
@@ -952,15 +952,13 @@ function makeCase(
   caseName: string,
   caseSummary: string,
   tables: Array<TableLoad & { definition: TableDefinition }>,
-  objectives: Objective[],
+  candidates: Objective[],
 ): GeneratedCase {
-  const solutions = new Map(
-    objectives.map((item) => [item.id, item.starterQuery]),
-  );
-  const visibleObjectives = objectives.map((item) => ({
-    ...item,
-    starterQuery: mode === "easy" ? starterFor(item.starterQuery) : "",
-  }));
+  const objective = choose(randomFor(`${seed}:${mode}:objective`), candidates);
+  const visibleObjective = {
+    ...objective,
+    starterQuery: mode === "easy" ? starterFor(objective.starterQuery) : "",
+  };
   return {
     world: {
       seed,
@@ -970,10 +968,10 @@ function makeCase(
       caseSummary,
       caseStory: storyFor(caseId),
       tables: tables.map((entry) => entry.definition),
-      objectives: visibleObjectives,
+      objective: visibleObjective,
     },
     loads: tables.map(({ create, insert, rows }) => ({ create, insert, rows })),
-    solutions,
+    solution: objective.starterQuery,
   };
 }
 

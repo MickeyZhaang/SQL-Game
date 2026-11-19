@@ -6,29 +6,21 @@ import { Body, HeadingTwo } from "./ui/Structure";
 type InvestigationBriefProps = {
   isComplete: boolean;
   objective: Objective;
-  objectiveCount: number;
-  objectiveIndex: number;
 };
 
 export function InvestigationBrief({
   isComplete,
   objective,
-  objectiveCount,
-  objectiveIndex,
 }: InvestigationBriefProps) {
   return (
     <CaseFile>
-      <Eyebrow>
-        {isComplete
-          ? "CASE COMPLETE"
-          : `INVESTIGATION ${String(objectiveIndex + 1).padStart(2, "0")} / ${String(objectiveCount).padStart(2, "0")}`}
-      </Eyebrow>
+      <Eyebrow>{isComplete ? "CASE COMPLETE" : "INVESTIGATION"}</Eyebrow>
       <BriefTitle>
         {isComplete ? "The case file is complete" : objective.title}
       </BriefTitle>
       <BriefCopy>
         {isComplete
-          ? "Start another run to investigate a new deterministic dataset."
+          ? "Start a new run when you are ready to investigate another deterministic dataset."
           : objective.prompt}
       </BriefCopy>
     </CaseFile>

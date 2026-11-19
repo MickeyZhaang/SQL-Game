@@ -17,13 +17,13 @@ import {
 } from "./ui/Structure";
 
 type DebriefModalProps = {
-  completedCount: number;
+  isComplete: boolean;
   onClose: () => void;
   world: World;
 };
 
 export function DebriefModal({
-  completedCount,
+  isComplete,
   onClose,
   world,
 }: DebriefModalProps) {
@@ -44,9 +44,7 @@ export function DebriefModal({
               <Code>{world.caseId}</Code>
             </Detail>
             <Detail label="Difficulty">{world.mode}</Detail>
-            <Detail label="Findings">
-              {completedCount} / {world.objectives.length}
-            </Detail>
+            <Detail label="Status">{isComplete ? "Closed" : "Open"}</Detail>
           </Details>
         </ContentSection>
         <ContentSection $gap="7px">

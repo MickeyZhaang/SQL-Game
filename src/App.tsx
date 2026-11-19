@@ -31,7 +31,6 @@ function App() {
   const worker = useRef<Worker | null>(null);
   const loadingStartedAt = useRef(0);
   const latestRun = useRef("");
-  const currentObjectiveId = useRef("");
   const readyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -45,8 +44,7 @@ function App() {
     () => (localStorage.getItem(modeStorageKey) as Difficulty | null) ?? "easy",
   );
   const [world, setWorld] = useState<World | null>(null);
-  const [objectiveIndex, setObjectiveIndex] = useState(0);
-  const [completedObjectives, setCompletedObjectives] = useState<string[]>([]);
+  const [isComplete, setIsComplete] = useState(false);
   const [progress, setProgress] = useState({
     label: "Preparing your case file",
     progress: 0,
@@ -96,11 +94,9 @@ function App() {
     readyTimer.current = setTimeout(() => {
       if (runKey(nextWorld.seed, nextWorld.mode) !== latestRun.current) return;
       clearInterval(progressTimer.current);
-      currentObjectiveId.current = nextWorld.objectives[0].id;
       setWorld(nextWorld);
-      setObjectiveIndex(0);
-      setCompletedObjectives([]);
-      setQuery(nextWorld.objectives[0].starterQuery);
+      setIsComplete(false);
+      setQuery(nextWorld.objective.starterQuery);
       setProgress({ label: "Workspace ready", progress: 100 });
       setIsLoading(false);
     }, remainingTime);
@@ -114,18 +110,12 @@ function App() {
       if (message.type === "progress")
         setProgress((current) => ({ ...current, label: message.label }));
       if (message.type === "ready") finishLoading(message.world);
-      if (
-        message.type === "result" &&
-        message.result.objectiveId === currentObjectiveId.current
-      ) {
+      if (message.type === "result") {
         setResult(message.result);
+        if (message.result.solved) setIsComplete(true);
         setError("");
       }
-      if (
-        message.type === "solution" &&
-        message.objectiveId === currentObjectiveId.current
-      )
-        setRevealedQuery(message.query);
+      if (message.type === "solution") setRevealedQuery(message.query);
       if (message.type === "error") setError(message.message);
     };
     return () => {
@@ -154,11 +144,9 @@ function App() {
   }
 
   function executeQuery(action: "test" | "submit") {
-    if (!currentObjectiveId.current) return;
     setError("");
     worker.current?.postMessage({
       type: action,
-      objectiveId: currentObjectiveId.current,
       query,
     });
   }
@@ -168,26 +156,7 @@ function App() {
       setRevealedQuery("");
       return;
     }
-    if (currentObjectiveId.current)
-      worker.current?.postMessage({
-        type: "reveal",
-        objectiveId: currentObjectiveId.current,
-      });
-  }
-
-  function continueInvestigation() {
-    if (!world || !result?.solved) return;
-    setCompletedObjectives((current) => [
-      ...new Set([...current, result.objectiveId]),
-    ]);
-    const nextIndex = objectiveIndex + 1;
-    if (nextIndex >= world.objectives.length) return;
-    const nextObjective = world.objectives[nextIndex];
-    currentObjectiveId.current = nextObjective.id;
-    setObjectiveIndex(nextIndex);
-    setQuery(nextObjective.starterQuery);
-    setResult(null);
-    setRevealedQuery("");
+    worker.current?.postMessage({ type: "reveal" });
   }
 
   if (isLoading || !world)
@@ -198,10 +167,6 @@ function App() {
       </>
     );
 
-  const objective = world.objectives[objectiveIndex];
-  const investigationComplete =
-    completedObjectives.length === world.objectives.length;
-
   return (
     <GameShell>
       <GlobalStyle />
@@ -210,30 +175,18 @@ function App() {
         onOpenDebrief={() => setIsDebriefOpen(true)}
         onOpenNewRun={() => setIsDifficultyPickerOpen(true)}
       />
-      <InvestigationBrief
-        isComplete={investigationComplete}
-        objective={objective}
-        objectiveCount={world.objectives.length}
-        objectiveIndex={objectiveIndex}
-      />
+      <InvestigationBrief isComplete={isComplete} objective={world.objective} />
       <Workspace>
-        <SchemaExplorer
-          completedCount={completedObjectives.length}
-          objectiveCount={world.objectives.length}
-          tables={world.tables}
-        />
+        <SchemaExplorer isComplete={isComplete} tables={world.tables} />
         <QueryWorkspace
           error={error}
-          isComplete={investigationComplete}
-          isFinalObjective={objectiveIndex + 1 === world.objectives.length}
-          onContinue={continueInvestigation}
+          isComplete={isComplete}
           onQueryChange={setQuery}
           onRevealToggle={toggleSolution}
           onRun={executeQuery}
           query={query}
           revealedQuery={revealedQuery}
           result={result}
-          showNextAction={Boolean(result?.solved && !investigationComplete)}
         />
       </Workspace>
       {isDifficultyPickerOpen && (
@@ -244,7 +197,7 @@ function App() {
       )}
       {isDebriefOpen && (
         <DebriefModal
-          completedCount={completedObjectives.length}
+          isComplete={isComplete}
           onClose={() => setIsDebriefOpen(false)}
           world={world}
         />
