@@ -4,8 +4,35 @@ export type TableDefinition = {
   rowCount: number;
 };
 
+export type RelationshipDefinition = {
+  fromTable: string;
+  fromColumn: string;
+  toTable: string;
+  toColumn: string;
+};
+
+export type ObjectiveFamily =
+  | "filter"
+  | "range-filter"
+  | "distinct-values"
+  | "related-filter"
+  | "top-records"
+  | "group-total"
+  | "group-average"
+  | "relation-count"
+  | "top-groups"
+  | "threshold-groups"
+  | "filtered-total"
+  | "missing-related"
+  | "no-matching-related"
+  | "monthly-total"
+  | "ranked-groups"
+  | "latest-per-group"
+  | "above-average";
+
 export type Objective = {
   id: string;
+  family: ObjectiveFamily;
   title: string;
   prompt: string;
   starterQuery: string;
@@ -29,6 +56,7 @@ export type CaseId =
   | "support";
 
 export type World = {
+  generationVersion: number;
   seed: string;
   caseId: CaseId;
   caseName: string;
@@ -36,6 +64,7 @@ export type World = {
   caseStory: string;
   mode: Difficulty;
   tables: TableDefinition[];
+  relationships: RelationshipDefinition[];
   objective: Objective;
 };
 

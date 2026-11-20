@@ -1,6 +1,6 @@
 import initSqlJs, { type Database } from "sql.js";
 import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
-import { buildCase } from "./cases";
+import { buildCase } from "./generator";
 import type {
   Difficulty,
   Objective,
@@ -42,9 +42,9 @@ function matchesExpected(values: Value[][], expected: ExpectedResult) {
   const expectedRows = expected.values.map(normalizeRow);
   if (expected.order === "required")
     return actualRows.every((row, index) => row === expectedRows[index]);
-  return actualRows
-    .sort()
-    .every((row, index) => row === expectedRows.sort()[index]);
+  actualRows.sort();
+  expectedRows.sort();
+  return actualRows.every((row, index) => row === expectedRows[index]);
 }
 
 function formatSolution(query: string) {
@@ -98,19 +98,46 @@ async function initialize(seed: string, mode: Difficulty) {
     rows.forEach((row) => statement?.run(row));
     statement?.free();
   });
-  solution = generated.solution;
-  const { objective } = generated.world;
-  const result = database.exec(solution)[0];
+  send({
+    type: "progress",
+    label: "Verifying the investigation",
+    progress: 82,
+  });
+  let selected: (typeof generated.candidates)[number] | undefined;
+  let selectedResult: ReturnType<Database["exec"]>[number] | undefined;
+  for (const candidate of generated.candidates.slice(0, 12)) {
+    try {
+      const candidateResult = database.exec(candidate.solution)[0];
+      if (
+        candidateResult &&
+        candidateResult.columns.length === candidate.expectedColumns &&
+        candidateResult.values.length >= candidate.minimumRows &&
+        candidateResult.values.length <= candidate.maximumRows
+      ) {
+        selected = candidate;
+        selectedResult = candidateResult;
+        break;
+      }
+    } catch {
+      continue;
+    }
+  }
+  if (!selected || !selectedResult)
+    throw new Error("Unable to generate a meaningful investigation.");
+  solution = selected.solution;
   expectedResult = {
-    values: (result?.values ?? []) as Value[][],
-    order: objective.order,
+    values: selectedResult.values as Value[][],
+    order: selected.objective.order,
   };
   send({
     type: "progress",
     label: "Preparing the investigation",
     progress: 88,
   });
-  send({ type: "ready", world: generated.world });
+  send({
+    type: "ready",
+    world: { ...generated.world, objective: selected.objective },
+  });
 }
 
 function execute(query: string, submitted: boolean) {
