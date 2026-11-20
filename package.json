@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "format": "prettier --write src package.json README.md tsconfig*.json vite.config.ts",
-    "format:check": "prettier --check src package.json README.md tsconfig*.json vite.config.ts",
+    "audit:generation": "rolldown scripts/audit-generation.ts --file node_modules/.cache/sql-game-audit.mjs --format esm --external sql.js && node node_modules/.cache/sql-game-audit.mjs",
+    "format": "prettier --write src scripts package.json README.md tsconfig*.json vite.config.ts",
+    "format:check": "prettier --check src scripts package.json README.md tsconfig*.json vite.config.ts",
     "lint": "oxlint",
     "preview": "vite preview"
   },
