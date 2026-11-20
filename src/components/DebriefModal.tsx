@@ -40,6 +40,9 @@ export function DebriefModal({
             <Detail label="Seed">
               <Code>{world.seed}</Code>
             </Detail>
+            <Detail label="Generator">
+              <Code>v{world.generationVersion}</Code>
+            </Detail>
             <Detail label="Case">
               <Code>{world.caseId}</Code>
             </Detail>
@@ -63,11 +66,15 @@ export function DebriefModal({
                 </ModelHeader>
                 <ColumnList>
                   {table.columns.map((column) => {
-                    const target = relationshipTarget(column, world.tables);
+                    const target = relationshipTarget(
+                      table.name,
+                      column,
+                      world.relationships,
+                    );
                     return (
                       <ColumnEntry key={column}>
                         <ColumnName>{column}</ColumnName>
-                        {target && <Relationship> → {target}.id</Relationship>}
+                        {target && <Relationship> → {target}</Relationship>}
                       </ColumnEntry>
                     );
                   })}
@@ -91,15 +98,17 @@ function Detail({ children, label }: { children: ReactNode; label: string }) {
   );
 }
 
-function relationshipTarget(column: string, tables: World["tables"]) {
-  if (!column.endsWith("_id")) return undefined;
-  const tableNames = new Set(tables.map((table) => table.name));
-  const stem = column.slice(0, -3);
-  return [
-    `${stem}s`,
-    `${stem}es`,
-    stem.endsWith("y") ? `${stem.slice(0, -1)}ies` : "",
-  ].find((candidate) => tableNames.has(candidate));
+function relationshipTarget(
+  table: string,
+  column: string,
+  relationships: World["relationships"],
+) {
+  const relationship = relationships.find(
+    (entry) => entry.fromTable === table && entry.fromColumn === column,
+  );
+  return relationship
+    ? `${relationship.toTable}.${relationship.toColumn}`
+    : undefined;
 }
 
 const Dialog = styled(Stack)`
