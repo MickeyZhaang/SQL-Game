@@ -13,14 +13,45 @@ import type {
   WorkerMessage,
   World,
 } from "./game/types";
+import { familyForSeed } from "./game/questions";
 import GameWorker from "./game/worker?worker";
 
 const storageKey = "sql-game-current-seed";
 const modeStorageKey = "sql-game-current-mode";
+const familyHistoryKey = "sql-game-family-history";
 const minimumLoadingTime = 3400;
 
 function newSeed() {
   return crypto.randomUUID().slice(0, 8);
+}
+
+function familyHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(familyHistoryKey) ?? "[]");
+    return Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function nextSeedFor(mode: Difficulty) {
+  const recent = familyHistory();
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    const candidate = newSeed();
+    if (!recent.slice(-2).includes(familyForSeed(candidate, mode)))
+      return candidate;
+  }
+  return newSeed();
+}
+
+function rememberFamily(family: string) {
+  const recent = familyHistory();
+  localStorage.setItem(
+    familyHistoryKey,
+    JSON.stringify([...recent.slice(-5), family]),
+  );
 }
 
 function runKey(seed: string, mode: Difficulty) {
@@ -95,6 +126,7 @@ function App() {
       if (runKey(nextWorld.seed, nextWorld.mode) !== latestRun.current) return;
       clearInterval(progressTimer.current);
       setWorld(nextWorld);
+      rememberFamily(nextWorld.objective.family);
       setIsComplete(false);
       setQuery(nextWorld.objective.starterQuery);
       setProgress({ label: "Workspace ready", progress: 100 });
@@ -135,7 +167,7 @@ function App() {
   }, [seed, mode]);
 
   function beginNewRun(nextMode: Difficulty) {
-    const nextSeed = newSeed();
+    const nextSeed = nextSeedFor(nextMode);
     latestRun.current = runKey(nextSeed, nextMode);
     startLoading();
     setIsDifficultyPickerOpen(false);
