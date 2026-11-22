@@ -15,6 +15,7 @@ type ExpectedResult = { values: Value[][]; order: Objective["order"] };
 let database: Database | undefined;
 let expectedResult: ExpectedResult | undefined;
 let solution = "";
+let initializationId = 0;
 
 function send(message: WorkerMessage) {
   self.postMessage(message);
@@ -80,26 +81,38 @@ function formatSolution(query: string) {
     .join("\n");
 }
 
-async function initialize(seed: string, mode: Difficulty) {
-  send({ type: "progress", label: "Selecting a case file", progress: 18 });
+async function initialize(seed: string, mode: Difficulty, requestId: number) {
+  const runId = `${seed}:${mode}`;
+  send({
+    type: "progress",
+    runId,
+    label: "Selecting a case file",
+    progress: 18,
+  });
   const generated = buildCase(seed, mode);
   send({
     type: "progress",
+    runId,
     label: "Opening the SQLite workspace",
     progress: 43,
   });
   const SQL = await initSqlJs({ locateFile: () => wasmUrl });
-  database?.close();
-  database = new SQL.Database();
-  generated.loads.forEach(({ create }) => database?.run(create));
-  send({ type: "progress", label: "Loading relational records", progress: 67 });
+  const nextDatabase = new SQL.Database();
+  generated.loads.forEach(({ create }) => nextDatabase.run(create));
+  send({
+    type: "progress",
+    runId,
+    label: "Loading relational records",
+    progress: 67,
+  });
   generated.loads.forEach(({ insert, rows }) => {
-    const statement = database?.prepare(insert);
-    rows.forEach((row) => statement?.run(row));
-    statement?.free();
+    const statement = nextDatabase.prepare(insert);
+    rows.forEach((row) => statement.run(row));
+    statement.free();
   });
   send({
     type: "progress",
+    runId,
     label: "Verifying the investigation",
     progress: 82,
   });
@@ -107,7 +120,7 @@ async function initialize(seed: string, mode: Difficulty) {
   let selectedResult: ReturnType<Database["exec"]>[number] | undefined;
   for (const candidate of generated.candidates.slice(0, 12)) {
     try {
-      const candidateResult = database.exec(candidate.solution)[0];
+      const candidateResult = nextDatabase.exec(candidate.solution)[0];
       if (
         candidateResult &&
         candidateResult.columns.length === candidate.expectedColumns &&
@@ -124,6 +137,12 @@ async function initialize(seed: string, mode: Difficulty) {
   }
   if (!selected || !selectedResult)
     throw new Error("Unable to generate a meaningful investigation.");
+  if (requestId !== initializationId) {
+    nextDatabase.close();
+    return;
+  }
+  database?.close();
+  database = nextDatabase;
   solution = selected.solution;
   expectedResult = {
     values: selectedResult.values as Value[][],
@@ -131,6 +150,7 @@ async function initialize(seed: string, mode: Difficulty) {
   };
   send({
     type: "progress",
+    runId,
     label: "Preparing the investigation",
     progress: 88,
   });
@@ -166,14 +186,20 @@ function reveal() {
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   if (event.data.type === "initialize") {
-    initialize(event.data.seed, event.data.mode).catch((error: unknown) =>
-      send({
-        type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to initialize this run.",
-      }),
+    const requestId = ++initializationId;
+    const runId = `${event.data.seed}:${event.data.mode}`;
+    initialize(event.data.seed, event.data.mode, requestId).catch(
+      (error: unknown) => {
+        if (requestId !== initializationId) return;
+        send({
+          type: "error",
+          runId,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Unable to initialize this run.",
+        });
+      },
     );
     return;
   }

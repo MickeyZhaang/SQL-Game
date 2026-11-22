@@ -76,11 +76,11 @@ export type QueryResult = {
 };
 
 export type WorkerMessage =
-  | { type: "progress"; label: string; progress: number }
+  | { type: "progress"; runId: string; label: string; progress: number }
   | { type: "ready"; world: World }
   | { type: "result"; result: QueryResult }
   | { type: "solution"; query: string }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string; runId?: string };
 
 export type WorkerRequest =
   | { type: "initialize"; seed: string; mode: Difficulty }
