@@ -19,10 +19,18 @@ import GameWorker from "./game/worker?worker";
 const storageKey = "sql-game-current-seed";
 const modeStorageKey = "sql-game-current-mode";
 const familyHistoryKey = "sql-game-family-history";
-const minimumLoadingTime = 3400;
+const minimumLoadingTime = 1000;
+const maximumLoadingTime = 2000;
 
 function newSeed() {
   return crypto.randomUUID().slice(0, 8);
+}
+
+function randomLoadingTime() {
+  const value = crypto.getRandomValues(new Uint32Array(1))[0];
+  return (
+    minimumLoadingTime + (value % (maximumLoadingTime - minimumLoadingTime + 1))
+  );
 }
 
 function familyHistory() {
@@ -58,10 +66,29 @@ function runKey(seed: string, mode: Difficulty) {
   return `${seed}:${mode}`;
 }
 
+type GenerationPresentation = "foreground" | "background";
+
 function App() {
   const worker = useRef<Worker | null>(null);
   const loadingStartedAt = useRef(0);
-  const latestRun = useRef("");
+  const loadingDuration = useRef(minimumLoadingTime);
+  const loadingGate = useRef<
+    | {
+        promise: Promise<void>;
+        release: () => void;
+        run: string;
+      }
+    | undefined
+  >(undefined);
+  const pendingRun = useRef<
+    | {
+        mode: Difficulty;
+        presentation: GenerationPresentation;
+        run: string;
+        seed: string;
+      }
+    | undefined
+  >(undefined);
   const readyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -74,6 +101,8 @@ function App() {
   const [mode, setMode] = useState<Difficulty>(
     () => (localStorage.getItem(modeStorageKey) as Difficulty | null) ?? "easy",
   );
+  const initialRun = useRef({ mode, seed });
+  const currentMode = useRef(mode);
   const [world, setWorld] = useState<World | null>(null);
   const [isComplete, setIsComplete] = useState(false);
   const [progress, setProgress] = useState({
@@ -85,6 +114,7 @@ function App() {
   const [revealedQuery, setRevealedQuery] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isGeneratingNextRun, setIsGeneratingNextRun] = useState(false);
   const [isDifficultyPickerOpen, setIsDifficultyPickerOpen] = useState(false);
   const [isDebriefOpen, setIsDebriefOpen] = useState(false);
 
@@ -94,44 +124,90 @@ function App() {
       const elapsed = performance.now() - loadingStartedAt.current;
       const timedProgress = Math.min(
         96,
-        5 + Math.round((elapsed / minimumLoadingTime) * 91),
+        5 + Math.round((elapsed / loadingDuration.current) * 91),
       );
       setProgress((current) => ({ ...current, progress: timedProgress }));
-    }, 50);
+    }, 100);
   }
 
-  function startLoading() {
-    loadingStartedAt.current = performance.now();
+  function openGenerationGate(run: string) {
+    loadingGate.current?.release();
     clearTimeout(readyTimer.current);
+    let release: () => void = () => {};
+    const promise = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    loadingDuration.current = randomLoadingTime();
+    loadingGate.current = { promise, release, run };
+    readyTimer.current = setTimeout(release, loadingDuration.current);
+    loadingStartedAt.current = performance.now();
     startProgressTimer();
-    setIsLoading(true);
-    setResult(null);
-    setRevealedQuery("");
-    setError("");
-    setProgress({ label: "Preparing your case file", progress: 5 });
   }
 
-  function finishLoading(nextWorld: World) {
-    if (runKey(nextWorld.seed, nextWorld.mode) !== latestRun.current) return;
-    const remainingTime = Math.max(
-      0,
-      minimumLoadingTime - (performance.now() - loadingStartedAt.current),
-    );
+  function startGeneration(
+    nextSeed: string,
+    nextMode: Difficulty,
+    presentation: GenerationPresentation,
+  ) {
+    const run = runKey(nextSeed, nextMode);
+    openGenerationGate(run);
+    pendingRun.current = {
+      mode: nextMode,
+      presentation,
+      run,
+      seed: nextSeed,
+    };
+    setIsGeneratingNextRun(presentation === "background");
+    if (presentation === "foreground") {
+      setSeed(nextSeed);
+      setMode(nextMode);
+      setIsLoading(true);
+      setResult(null);
+      setRevealedQuery("");
+      setError("");
+    }
+    setProgress({ label: "Preparing your case file", progress: 5 });
+    worker.current?.postMessage({
+      type: "initialize",
+      seed: nextSeed,
+      mode: nextMode,
+    });
+  }
+
+  async function finishGeneration(nextWorld: World) {
+    const nextRun = runKey(nextWorld.seed, nextWorld.mode);
+    const gate = loadingGate.current;
+    if (pendingRun.current?.run !== nextRun || gate?.run !== nextRun) return;
     setProgress((current) => ({
       ...current,
       label: "Finalizing your case file",
     }));
-    clearTimeout(readyTimer.current);
-    readyTimer.current = setTimeout(() => {
-      if (runKey(nextWorld.seed, nextWorld.mode) !== latestRun.current) return;
-      clearInterval(progressTimer.current);
-      setWorld(nextWorld);
-      rememberFamily(nextWorld.objective.family);
-      setIsComplete(false);
-      setQuery(nextWorld.objective.starterQuery);
-      setProgress({ label: "Workspace ready", progress: 100 });
-      setIsLoading(false);
-    }, remainingTime);
+    await Promise.all([Promise.resolve(nextWorld), gate.promise]);
+    if (pendingRun.current?.run !== nextRun) return;
+    clearInterval(progressTimer.current);
+    pendingRun.current = undefined;
+    loadingGate.current = undefined;
+    setWorld(nextWorld);
+    rememberFamily(nextWorld.objective.family);
+    currentMode.current = nextWorld.mode;
+    setSeed(nextWorld.seed);
+    setMode(nextWorld.mode);
+    setIsComplete(false);
+    setQuery(nextWorld.objective.starterQuery);
+    setResult(null);
+    setRevealedQuery("");
+    setError("");
+    setProgress({ label: "Workspace ready", progress: 100 });
+    setIsLoading(false);
+    setIsGeneratingNextRun(false);
+    localStorage.setItem(storageKey, nextWorld.seed);
+    localStorage.setItem(modeStorageKey, nextWorld.mode);
+  }
+
+  function startNextRun() {
+    if (pendingRun.current) return;
+    const nextMode = currentMode.current;
+    startGeneration(nextSeedFor(nextMode), nextMode, "background");
   }
 
   useEffect(() => {
@@ -139,40 +215,67 @@ function App() {
     worker.current = instance;
     instance.onmessage = (event: MessageEvent<WorkerMessage>) => {
       const message = event.data;
-      if (message.type === "progress")
+      if (
+        message.type === "progress" &&
+        message.runId === pendingRun.current?.run
+      )
         setProgress((current) => ({ ...current, label: message.label }));
-      if (message.type === "ready") finishLoading(message.world);
+      if (message.type === "ready") finishGeneration(message.world);
       if (message.type === "result") {
         setResult(message.result);
-        if (message.result.solved) setIsComplete(true);
+        if (message.result.solved) {
+          setIsComplete(true);
+          startNextRun();
+        }
         setError("");
       }
       if (message.type === "solution") setRevealedQuery(message.query);
-      if (message.type === "error") setError(message.message);
+      if (
+        message.type === "error" &&
+        (!message.runId || message.runId === pendingRun.current?.run)
+      ) {
+        setError(message.message);
+        if (message.runId) {
+          const presentation = pendingRun.current?.presentation;
+          loadingGate.current?.release();
+          clearTimeout(readyTimer.current);
+          clearInterval(progressTimer.current);
+          loadingGate.current = undefined;
+          pendingRun.current = undefined;
+          setIsGeneratingNextRun(false);
+          if (presentation === "foreground")
+            setProgress({ label: message.message, progress: 100 });
+        }
+      }
     };
+    const initial = initialRun.current;
+    const initialRunKey = runKey(initial.seed, initial.mode);
+    openGenerationGate(initialRunKey);
+    pendingRun.current = {
+      mode: initial.mode,
+      presentation: "foreground",
+      run: initialRunKey,
+      seed: initial.seed,
+    };
+    instance.postMessage({
+      type: "initialize",
+      seed: initial.seed,
+      mode: initial.mode,
+    });
     return () => {
+      loadingGate.current?.release();
+      loadingGate.current = undefined;
+      pendingRun.current = undefined;
       clearTimeout(readyTimer.current);
       clearInterval(progressTimer.current);
       instance.terminate();
     };
   }, []);
 
-  useEffect(() => {
-    latestRun.current = runKey(seed, mode);
-    loadingStartedAt.current = performance.now();
-    startProgressTimer();
-    localStorage.setItem(storageKey, seed);
-    localStorage.setItem(modeStorageKey, mode);
-    worker.current?.postMessage({ type: "initialize", seed, mode });
-  }, [seed, mode]);
-
   function beginNewRun(nextMode: Difficulty) {
     const nextSeed = nextSeedFor(nextMode);
-    latestRun.current = runKey(nextSeed, nextMode);
-    startLoading();
+    startGeneration(nextSeed, nextMode, "foreground");
     setIsDifficultyPickerOpen(false);
-    setMode(nextMode);
-    setSeed(nextSeed);
   }
 
   function executeQuery(action: "test" | "submit") {
@@ -212,6 +315,7 @@ function App() {
         <SchemaExplorer isComplete={isComplete} tables={world.tables} />
         <QueryWorkspace
           error={error}
+          generationProgress={isGeneratingNextRun ? progress : null}
           isComplete={isComplete}
           onQueryChange={setQuery}
           onRevealToggle={toggleSolution}

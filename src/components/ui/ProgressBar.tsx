@@ -1,27 +1,36 @@
 import styled from "styled-components";
 
-type ProgressBarProps = { value: number };
+type ProgressBarProps = {
+  value: number;
+  variant?: "centered" | "edge";
+};
 
-export function ProgressBar({ value }: ProgressBarProps) {
+export function ProgressBar({ value, variant = "centered" }: ProgressBarProps) {
   return (
-    <Track>
+    <Track $variant={variant}>
       <Fill $value={value} />
     </Track>
   );
 }
 
-const Track = styled.div`
-  width: min(420px, 100%);
-  height: 4px;
-  margin: 14px auto;
+const Track = styled.div<{ $variant: "centered" | "edge" }>`
+  width: ${({ $variant }) =>
+    $variant === "edge" ? "100%" : "min(420px, 100%)"};
+  height: ${({ $variant }) => ($variant === "edge" ? "3px" : "4px")};
+  margin: ${({ $variant }) => ($variant === "edge" ? "0" : "14px auto")};
   overflow: hidden;
   background: #2d322b;
 `;
 
 const Fill = styled.span<{ $value: number }>`
   display: block;
-  width: ${({ $value }) => `${$value}%`};
+  width: 100%;
   height: 100%;
   background: #d6e68e;
-  transition: width 0.3s ease;
+  transform: scaleX(
+    ${({ $value }) => Math.max(0, Math.min(100, $value)) / 100}
+  );
+  transform-origin: left center;
+  transition: transform 140ms linear;
+  will-change: transform;
 `;

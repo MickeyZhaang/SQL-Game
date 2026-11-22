@@ -1,7 +1,9 @@
+import { useState } from "react";
 import type { QueryResult } from "../game/types";
 import styled from "styled-components";
 import { Button, PrimaryButton } from "./ui/Button";
 import { Eyebrow } from "./ui/Eyebrow";
+import { ProgressBar } from "./ui/ProgressBar";
 import { Shortcut } from "./ui/Shortcut";
 import { SqlEditor } from "./ui/SqlEditor";
 import {
@@ -17,6 +19,7 @@ import {
 
 type QueryWorkspaceProps = {
   error: string;
+  generationProgress: { label: string; progress: number } | null;
   isComplete: boolean;
   onQueryChange: (query: string) => void;
   onRevealToggle: () => void;
@@ -28,6 +31,7 @@ type QueryWorkspaceProps = {
 
 export function QueryWorkspace({
   error,
+  generationProgress,
   isComplete,
   onQueryChange,
   onRevealToggle,
@@ -70,6 +74,15 @@ export function QueryWorkspace({
             <SolutionCode>{revealedQuery}</SolutionCode>
           </SolutionOverlay>
         )}
+        {generationProgress && (
+          <EditorGeneration>
+            <GenerationHeading>
+              <Eyebrow>NEXT RUN</Eyebrow>
+              <GenerationLabel>{generationProgress.label}</GenerationLabel>
+            </GenerationHeading>
+            <ProgressBar value={generationProgress.progress} variant="edge" />
+          </EditorGeneration>
+        )}
       </EditorSurface>
       {error && <ErrorMessage>{error}</ErrorMessage>}
       <ResultsPanel result={result} />
@@ -78,13 +91,9 @@ export function QueryWorkspace({
 }
 
 const EditorPanel = styled.section`
-  display: grid;
-  grid-template-rows: auto 270px auto 1fr;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-
-  @media (max-width: 720px) {
-    grid-template-rows: auto 250px auto 1fr;
-  }
 `;
 
 const EditorHeading = styled(Inline)`
@@ -99,7 +108,12 @@ const EditorActions = styled(Inline)`
 
 const EditorSurface = styled.div`
   position: relative;
+  flex: 0 0 270px;
   min-height: 0;
+
+  @media (max-width: 720px) {
+    flex-basis: 250px;
+  }
 `;
 
 const SolutionOverlay = styled.div`
@@ -128,7 +142,9 @@ const ErrorMessage = styled(Body)`
 `;
 
 const ResultsPanelContainer = styled.section`
+  flex: 1;
   min-height: 0;
+  overflow: hidden;
   border-top: 1px solid #31372e;
   background: #151714;
 `;
@@ -150,8 +166,37 @@ const EmptyMessage = styled(Body)`
   color: #969d90;
 `;
 
+const EditorGeneration = styled.section`
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-top: 1px solid #31372e;
+  background: #191c17;
+`;
+
+const GenerationHeading = styled(Inline)`
+  justify-content: space-between;
+  padding: 8px 12px;
+`;
+
+const GenerationLabel = styled(Body)`
+  color: #969d90;
+  font-size: 0.75rem;
+`;
+
 const TableScroll = styled.div`
+  max-height: 280px;
   overflow: auto;
+`;
+
+const ResultExpansion = styled(Inline)`
+  justify-content: space-between;
+  padding: 9px 12px;
+  color: #969d90;
+  border-top: 1px solid #292d27;
+  font-size: 0.75rem;
 `;
 
 const ResultTableElement = styled(Table)`
@@ -197,32 +242,51 @@ function ResultsPanel({ result }: { result: QueryResult | null }) {
 }
 
 function ResultTable({ result }: { result: QueryResult }) {
+  const [showAllRows, setShowAllRows] = useState(false);
   if (!result.columns.length)
     return (
       <EmptyMessage>Query ran successfully. No rows returned.</EmptyMessage>
     );
+  const previewLimit = 6;
+  const hasMoreRows = result.values.length > previewLimit;
+  const visibleRows = showAllRows
+    ? result.values
+    : result.values.slice(0, previewLimit);
   return (
-    <TableScroll>
-      <ResultTableElement>
-        <TableHead>
-          <TableRow>
-            {result.columns.map((column) => (
-              <ResultTableHeader key={column}>{column}</ResultTableHeader>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {result.values.map((row, index) => (
-            <TableRow key={index}>
-              {row.map((value, cellIndex) => (
-                <ResultTableCell key={cellIndex}>
-                  {value ?? "NULL"}
-                </ResultTableCell>
+    <>
+      <TableScroll>
+        <ResultTableElement>
+          <TableHead>
+            <TableRow>
+              {result.columns.map((column) => (
+                <ResultTableHeader key={column}>{column}</ResultTableHeader>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </ResultTableElement>
-    </TableScroll>
+          </TableHead>
+          <TableBody>
+            {visibleRows.map((row, index) => (
+              <TableRow key={index}>
+                {row.map((value, cellIndex) => (
+                  <ResultTableCell key={cellIndex}>
+                    {value ?? "NULL"}
+                  </ResultTableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </ResultTableElement>
+      </TableScroll>
+      {hasMoreRows && (
+        <ResultExpansion>
+          <Body>
+            Showing {showAllRows ? result.values.length : previewLimit} of{" "}
+            {result.values.length} rows
+          </Body>
+          <Button onClick={() => setShowAllRows((current) => !current)}>
+            {showAllRows ? "Show preview" : "Show all rows"}
+          </Button>
+        </ResultExpansion>
+      )}
+    </>
   );
 }
