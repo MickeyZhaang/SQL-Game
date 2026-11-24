@@ -6,6 +6,7 @@ import { Eyebrow } from "./ui/Eyebrow";
 import { ProgressBar } from "./ui/ProgressBar";
 import { Shortcut } from "./ui/Shortcut";
 import { SqlEditor } from "./ui/SqlEditor";
+import { StatusToken, type StatusTokenStatus } from "./ui/StatusToken";
 import {
   Body,
   Inline,
@@ -25,6 +26,7 @@ type QueryWorkspaceProps = {
   onRevealToggle: () => void;
   onRun: (action: "test" | "submit") => void;
   query: string;
+  queryStatus: StatusTokenStatus;
   revealedQuery: string;
   result: QueryResult | null;
 };
@@ -37,13 +39,14 @@ export function QueryWorkspace({
   onRevealToggle,
   onRun,
   query,
+  queryStatus,
   revealedQuery,
   result,
 }: QueryWorkspaceProps) {
   return (
     <EditorPanel>
       <EditorHeading>
-        <Eyebrow>QUERY</Eyebrow>
+        <StatusToken status={queryStatus} />
         <EditorActions $gap="8px">
           <Button
             aria-pressed={Boolean(revealedQuery)}

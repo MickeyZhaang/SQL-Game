@@ -7,6 +7,7 @@ import { LoadingScreen } from "./components/LoadingScreen";
 import { QueryWorkspace } from "./components/QueryWorkspace";
 import { RunHeader } from "./components/RunHeader";
 import { SchemaExplorer } from "./components/SchemaExplorer";
+import type { StatusTokenStatus } from "./components/ui/StatusToken";
 import type {
   Difficulty,
   QueryResult,
@@ -110,6 +111,8 @@ function App() {
     progress: 0,
   });
   const [query, setQuery] = useState("");
+  const [queryStatus, setQueryStatus] =
+    useState<StatusTokenStatus>("in-progress");
   const [result, setResult] = useState<QueryResult | null>(null);
   const [revealedQuery, setRevealedQuery] = useState("");
   const [error, setError] = useState("");
@@ -163,6 +166,7 @@ function App() {
       setMode(nextMode);
       setIsLoading(true);
       setResult(null);
+      setQueryStatus("in-progress");
       setRevealedQuery("");
       setError("");
     }
@@ -195,6 +199,7 @@ function App() {
     setIsComplete(false);
     setQuery(nextWorld.objective.starterQuery);
     setResult(null);
+    setQueryStatus("in-progress");
     setRevealedQuery("");
     setError("");
     setProgress({ label: "Workspace ready", progress: 100 });
@@ -223,6 +228,13 @@ function App() {
       if (message.type === "ready") finishGeneration(message.world);
       if (message.type === "result") {
         setResult(message.result);
+        setQueryStatus(
+          message.result.submitted
+            ? message.result.solved
+              ? "success"
+              : "try-again"
+            : "in-progress",
+        );
         if (message.result.solved) {
           setIsComplete(true);
           startNextRun();
@@ -235,6 +247,7 @@ function App() {
         (!message.runId || message.runId === pendingRun.current?.run)
       ) {
         setError(message.message);
+        if (!message.runId) setQueryStatus("try-again");
         if (message.runId) {
           const presentation = pendingRun.current?.presentation;
           loadingGate.current?.release();
@@ -280,10 +293,17 @@ function App() {
 
   function executeQuery(action: "test" | "submit") {
     setError("");
+    setQueryStatus("in-progress");
     worker.current?.postMessage({
       type: action,
       query,
     });
+  }
+
+  function updateQuery(nextQuery: string) {
+    setQuery(nextQuery);
+    setError("");
+    setQueryStatus("in-progress");
   }
 
   function toggleSolution() {
@@ -317,10 +337,11 @@ function App() {
           error={error}
           generationProgress={isGeneratingNextRun ? progress : null}
           isComplete={isComplete}
-          onQueryChange={setQuery}
+          onQueryChange={updateQuery}
           onRevealToggle={toggleSolution}
           onRun={executeQuery}
           query={query}
+          queryStatus={queryStatus}
           revealedQuery={revealedQuery}
           result={result}
         />
