@@ -326,7 +326,6 @@ function App() {
     <GameShell>
       <GlobalStyle />
       <RunHeader
-        caseName={world.caseName}
         onOpenDebrief={() => setIsDebriefOpen(true)}
         onOpenNewRun={() => setIsDifficultyPickerOpen(true)}
       />

@@ -13,7 +13,6 @@ export function SchemaExplorer({ isComplete, tables }: SchemaExplorerProps) {
     <Schema>
       <SchemaHeading>
         <Eyebrow>DATABASE</Eyebrow>
-        <DatabaseEngine>SQLite</DatabaseEngine>
       </SchemaHeading>
       <FindingCount>
         <FindingLabel>Investigation</FindingLabel>
@@ -54,13 +53,6 @@ const SchemaHeading = styled(Inline)`
   @media (max-width: 720px) {
     grid-column: 1 / -1;
   }
-`;
-
-const DatabaseEngine = styled.span`
-  color: #9da594;
-  font:
-    0.72rem ui-monospace,
-    monospace;
 `;
 
 const FindingCount = styled(Inline)`
