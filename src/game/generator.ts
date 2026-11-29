@@ -5,7 +5,7 @@ import {
   type ObjectiveCandidate,
 } from "./questions";
 import { choose, hash, integer, randomFor } from "./random";
-import type { Difficulty, World } from "./types";
+import { generationVersion, type Difficulty, type World } from "./types";
 
 type TableLoad = {
   create: string;
@@ -20,7 +20,8 @@ export type GeneratedCase = {
 };
 
 export function buildCase(seed: string, mode: Difficulty): GeneratedCase {
-  const domain = domains[hash(`${seed}:2:domain`) % domains.length];
+  const domain =
+    domains[hash(`${seed}:${generationVersion}:domain`) % domains.length];
   const dataset: DatasetTable[] = [];
   const loads: TableLoad[] = [];
 
@@ -34,7 +35,7 @@ export function buildCase(seed: string, mode: Difficulty): GeneratedCase {
       ...table.columns.map((column) => column.name),
     ];
     const count = integer(
-      randomFor(`${seed}:2:data:${table.name}:count`),
+      randomFor(`${seed}:${generationVersion}:data:${table.name}:count`),
       table.rowRange[0],
       table.rowRange[1],
     );
@@ -54,7 +55,7 @@ export function buildCase(seed: string, mode: Difficulty): GeneratedCase {
         );
         return integer(
           randomFor(
-            `${seed}:2:data:${table.name}:${relationship.childColumn}:${id}`,
+            `${seed}:${generationVersion}:data:${table.name}:${relationship.childColumn}:${id}`,
           ),
           1,
           coveredParents,
@@ -82,7 +83,7 @@ export function buildCase(seed: string, mode: Difficulty): GeneratedCase {
 
   return {
     world: {
-      generationVersion: 2,
+      generationVersion,
       seed,
       mode,
       caseId: domain.id,
@@ -112,7 +113,9 @@ function generateValue(
   column: ColumnSpec,
   index: number,
 ) {
-  const random = randomFor(`${seed}:2:data:${table}:${column.name}:${index}`);
+  const random = randomFor(
+    `${seed}:${generationVersion}:data:${table}:${column.name}:${index}`,
+  );
   if (column.kind === "label") {
     const prefix = choose(random, column.prefixes);
     const suffix = column.suffixes ? ` ${choose(random, column.suffixes)}` : "";

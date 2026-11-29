@@ -153,7 +153,7 @@ function operationalDomain({
       {
         name: entity,
         singular: entitySingular,
-        plural: entity,
+        plural: entity.replaceAll("_", " "),
         rowRange: [22, 30],
         displayColumn: "name",
         columns: [
@@ -169,7 +169,7 @@ function operationalDomain({
       {
         name: activity,
         singular: activitySingular,
-        plural: activity,
+        plural: activity.replaceAll("_", " "),
         rowRange: [58, 82],
         displayColumn: "id",
         columns: [
@@ -185,7 +185,7 @@ function operationalDomain({
       {
         name: record,
         singular: recordSingular,
-        plural: record,
+        plural: record.replaceAll("_", " "),
         rowRange: [110, 180],
         displayColumn: "id",
         columns: [

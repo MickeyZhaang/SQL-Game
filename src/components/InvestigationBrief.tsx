@@ -1,5 +1,6 @@
 import type { Objective } from "../game/types";
 import styled from "styled-components";
+import { AnswerSpecification } from "./AnswerSpecification";
 import { Eyebrow } from "./ui/Eyebrow";
 import { Body, HeadingTwo } from "./ui/Structure";
 
@@ -23,6 +24,7 @@ export function InvestigationBrief({
           ? "Start a new run when you are ready to investigate another deterministic dataset."
           : objective.prompt}
       </BriefCopy>
+      {!isComplete && <AnswerSpecification specification={objective.answer} />}
     </CaseFile>
   );
 }

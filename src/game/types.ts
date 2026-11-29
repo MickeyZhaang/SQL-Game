@@ -4,6 +4,8 @@ export type TableDefinition = {
   rowCount: number;
 };
 
+export const generationVersion = 3;
+
 export type RelationshipDefinition = {
   fromTable: string;
   fromColumn: string;
@@ -35,8 +37,16 @@ export type Objective = {
   family: ObjectiveFamily;
   title: string;
   prompt: string;
+  answer: AnswerSpecification;
   starterQuery: string;
   order: "required" | "irrelevant";
+};
+
+export type AnswerSpecification = {
+  columns: readonly string[];
+  rowMeaning: string;
+  ordering?: string;
+  valueNotes?: readonly string[];
 };
 
 export type Difficulty = "easy" | "medium" | "hard";

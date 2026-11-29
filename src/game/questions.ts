@@ -5,7 +5,13 @@ import type {
   TableSpec,
 } from "./domains";
 import { choose, hash, integer, randomFor, rotate } from "./random";
-import type { Difficulty, Objective, ObjectiveFamily } from "./types";
+import type {
+  AnswerSpecification,
+  Difficulty,
+  Objective,
+  ObjectiveFamily,
+} from "./types";
+import { generationVersion } from "./types";
 import type { NumericPrecisionRule } from "./validation";
 
 export type DatasetTable = {
@@ -70,7 +76,9 @@ type JoinPlan = {
 
 export function familyForSeed(seed: string, mode: Difficulty) {
   const families = familiesByDifficulty[mode];
-  return families[hash(`${seed}:2:${mode}:family`) % families.length];
+  return families[
+    hash(`${seed}:${generationVersion}:${mode}:family`) % families.length
+  ];
 }
 
 export function buildObjectiveCandidates(
@@ -84,7 +92,10 @@ export function buildObjectiveCandidates(
   const familyOrder = rotate(families, families.indexOf(preferred));
   return familyOrder.flatMap((family) => {
     const candidates = buildFamily(family, seed, mode, domain, dataset);
-    return rotate(candidates, hash(`${seed}:2:${family}:candidate`));
+    return rotate(
+      candidates,
+      hash(`${seed}:${generationVersion}:${family}:candidate`),
+    );
   });
 }
 
@@ -95,7 +106,7 @@ function buildFamily(
   domain: DomainSpec,
   dataset: readonly DatasetTable[],
 ) {
-  const random = randomFor(`${seed}:2:${family}:parameters`);
+  const random = randomFor(`${seed}:${generationVersion}:${family}:parameters`);
   const categories = columnsOfKind(domain, "category");
   const measures = columnsOfKind(domain, "measure");
   const dates = columnsOfKind(domain, "date");
@@ -115,6 +126,10 @@ function buildFamily(
           `Return the ${columnLabel(reference.table, display)} and ${reference.column.label} for every ${reference.table.singular} where ${reference.column.label} is ${String(value)}.`,
           `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} WHERE ${reference.column.name} = ${literal(value)};`,
           2,
+          answer(
+            [columnLabel(reference.table, display), reference.column.label],
+            `One row per matching ${reference.table.singular}.`,
+          ),
         ),
       ];
     });
@@ -128,9 +143,14 @@ function buildFamily(
         mode,
         family,
         `Inspect the largest ${reference.table.plural}`,
-        `Return the ${columnLabel(reference.table, display)} and ${reference.column.label} for the ${limit} ${reference.table.plural} with the highest ${reference.column.label}, highest first.`,
+        `Return the ${columnLabel(reference.table, display)} and ${measureLabel(reference)} for the ${limit} ${reference.table.plural} with the highest ${measureLabel(reference)}.`,
         `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} ORDER BY ${reference.column.name} DESC, ${display} ASC LIMIT ${limit};`,
         2,
+        answer(
+          [columnLabel(reference.table, display), measureLabel(reference)],
+          `One row per selected ${reference.table.singular}; return exactly ${limit} rows.`,
+          `Highest ${measureLabel(reference)} first; ties by ${columnLabel(reference.table, display)} ascending.`,
+        ),
         "required",
       );
     });
@@ -151,10 +171,14 @@ function buildFamily(
           seed,
           mode,
           family,
-          `Inspect ${reference.table.plural} by ${reference.column.label}`,
-          `Return the ${columnLabel(reference.table, display)} and ${reference.column.label} for every ${reference.table.singular} where ${reference.column.label} is ${operator === ">=" ? "at least" : "at most"} ${threshold}.`,
+          `Inspect ${reference.table.plural} by ${measureLabel(reference)}`,
+          `Return the ${columnLabel(reference.table, display)} and ${measureLabel(reference)} for every ${reference.table.singular} where ${measureLabel(reference)} is ${operator === ">=" ? "at least" : "at most"} ${threshold}.`,
           `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} WHERE ${reference.column.name} ${operator} ${threshold};`,
           2,
+          answer(
+            [columnLabel(reference.table, display), measureLabel(reference)],
+            `One row per matching ${reference.table.singular}.`,
+          ),
         ),
       ];
     });
@@ -169,6 +193,11 @@ function buildFamily(
         `Return each distinct ${reference.column.label} found in ${reference.table.plural}, alphabetically.`,
         `SELECT DISTINCT ${reference.column.name} FROM ${reference.table.name} ORDER BY ${reference.column.name};`,
         1,
+        answer(
+          [reference.column.label],
+          `One row per distinct ${reference.column.label}.`,
+          `${reference.column.label} ascending alphabetically.`,
+        ),
         "required",
       ),
     );
@@ -190,9 +219,17 @@ function buildFamily(
             mode,
             family,
             `Trace related ${reference.table.plural}`,
-            `Return the ${columnLabel(reference.table, reference.table.displayColumn)}, ${columnLabel(target, target.displayColumn)}, and ${reference.column.label} for every ${reference.table.singular} where ${reference.column.label} is ${String(value)}.`,
+            `Return the ${columnLabel(reference.table, reference.table.displayColumn)}, ${columnLabel(target, target.displayColumn)}, and ${reference.column.label} for each matching relationship where ${reference.column.label} is ${String(value)}.`,
             `SELECT ${sourceAlias}.${reference.table.displayColumn}, ${targetAlias}.${target.displayColumn}, ${sourceAlias}.${reference.column.name} ${join.from} WHERE ${sourceAlias}.${reference.column.name} = ${literal(value)};`,
             3,
+            answer(
+              [
+                columnLabel(reference.table, reference.table.displayColumn),
+                columnLabel(target, target.displayColumn),
+                reference.column.label,
+              ],
+              `One row per matching relationship between a ${reference.table.singular} and a ${target.singular}; repeated entities are valid when they participate in multiple relationships.`,
+            ),
           ),
         ];
       }),
@@ -201,6 +238,14 @@ function buildFamily(
   if (family === "group-total" || family === "group-average")
     return measures.flatMap((measureReference) =>
       categories.flatMap((categoryReference) => {
+        if (
+          !hasSingleTargetPerSource(
+            domain,
+            measureReference.table.name,
+            categoryReference.table.name,
+          )
+        )
+          return [];
         const join = joinPlan(
           domain,
           measureReference.table.name,
@@ -226,9 +271,22 @@ function buildFamily(
             mode,
             family,
             `Compare ${measureReference.table.plural} by ${categoryReference.column.label}`,
-            `Return every ${categoryReference.column.label} and its ${noun} ${measureReference.column.label}.${precisionNote}`,
+            `Return each ${categoryReference.column.label} represented by matching ${measureReference.table.plural} and its ${noun} ${measureLabel(measureReference)}.${precisionNote}`,
             `SELECT ${categoryAlias}.${categoryReference.column.name}, ${expression} ${join.from} GROUP BY ${categoryAlias}.${categoryReference.column.name};`,
             2,
+            answer(
+              [
+                categoryReference.column.label,
+                `${noun} ${measureLabel(measureReference)}`,
+              ],
+              `One row per ${categoryReference.column.label} represented by at least one matching ${measureReference.table.singular}. Each ${measureReference.table.singular} contributes once.`,
+              undefined,
+              family === "group-average"
+                ? [
+                    "Average values are compared to two decimal places; SQL-side rounding is optional.",
+                  ]
+                : undefined,
+            ),
             "irrelevant",
             family === "group-average"
               ? [{ column: 1, decimalPlaces: 2 }]
@@ -255,8 +313,8 @@ function buildFamily(
           : "";
       const prompt =
         family === "threshold-groups"
-          ? `Return every ${parent.singular} ${columnLabel(parent, parent.displayColumn)} and its ${child.singular} count when that count is at least ${threshold}.`
-          : `Return every ${parent.singular} ${columnLabel(parent, parent.displayColumn)} and its number of ${child.plural}, including ${parent.plural} with none.`;
+          ? `Return the ${columnLabel(parent, parent.displayColumn)} and related ${child.singular} count for each ${parent.singular} whose count is at least ${threshold}.`
+          : `Return the ${columnLabel(parent, parent.displayColumn)} and related ${child.singular} count for each ${parent.singular}, including ${parent.plural} with none.`;
       return candidate(
         seed,
         mode,
@@ -267,12 +325,29 @@ function buildFamily(
         prompt,
         `SELECT ${parentAlias}.${parent.displayColumn}, COUNT(${childAlias}.id) ${join.from} GROUP BY ${parentAlias}.id${having};`,
         2,
+        answer(
+          [
+            columnLabel(parent, parent.displayColumn),
+            `${child.singular} count`,
+          ],
+          family === "threshold-groups"
+            ? `One row per ${parent.singular} with at least ${threshold} related ${child.plural}; count each related ${child.singular} once.`
+            : `One row per ${parent.singular}, including those with no related ${child.plural}; count each related ${child.singular} once.`,
+        ),
       );
     });
 
   if (family === "filtered-total")
     return measures.flatMap((measureReference) =>
       categories.flatMap((categoryReference) => {
+        if (
+          !hasSingleTargetPerSource(
+            domain,
+            measureReference.table.name,
+            categoryReference.table.name,
+          )
+        )
+          return [];
         const join = joinPlan(
           domain,
           measureReference.table.name,
@@ -289,9 +364,13 @@ function buildFamily(
             mode,
             family,
             `Total filtered ${measureReference.table.plural}`,
-            `Return the total ${measureReference.column.label} for records where ${categoryReference.column.label} is ${String(value)}.`,
+            `Return the total ${measureLabel(measureReference)} for ${measureReference.table.plural} where ${categoryReference.column.label} is ${String(value)}. Count each ${measureReference.table.singular} once.`,
             `SELECT SUM(${measureAlias}.${measureReference.column.name}) ${join.from} WHERE ${categoryAlias}.${categoryReference.column.name} = ${literal(value)};`,
             1,
+            answer(
+              [`total ${measureLabel(measureReference)}`],
+              `One summary row. Include each qualifying ${measureReference.table.singular} once.`,
+            ),
           ),
         ];
       }),
@@ -305,6 +384,14 @@ function buildFamily(
     return measures.flatMap((measureReference) =>
       tables.flatMap((target) => {
         if (target.name === measureReference.table.name) return [];
+        if (
+          !hasSingleTargetPerSource(
+            domain,
+            measureReference.table.name,
+            target.name,
+          )
+        )
+          return [];
         const join = joinPlan(domain, measureReference.table.name, target.name);
         if (!join) return [];
         const measureAlias = join.aliases.get(measureReference.table.name);
@@ -319,9 +406,17 @@ function buildFamily(
               mode,
               family,
               `Find the largest ${target.plural}`,
-              `Return the ${limit} ${target.plural} with the highest total ${measureReference.column.label}, highest first.`,
+              `Return the ${columnLabel(target, target.displayColumn)} and total ${measureLabel(measureReference)} for the ${limit} ${target.plural} with the highest totals.`,
               `${totals} ORDER BY total DESC, label ASC LIMIT ${limit};`,
               2,
+              answer(
+                [
+                  columnLabel(target, target.displayColumn),
+                  `total ${measureLabel(measureReference)}`,
+                ],
+                `One row per selected ${target.singular}; only ${target.plural} with at least one related ${measureReference.table.singular} are considered. Return exactly ${limit} rows.`,
+                `Highest total first; ties by ${columnLabel(target, target.displayColumn)} ascending.`,
+              ),
               "required",
             ),
           ];
@@ -332,9 +427,18 @@ function buildFamily(
               mode,
               family,
               `Rank ${target.plural}`,
-              `Return the ${limit} ${target.plural} with the highest total ${measureReference.column.label}, including each total and rank, highest first.`,
-              `WITH totals AS (${totals}) SELECT label, total, ROW_NUMBER() OVER (ORDER BY total DESC, label ASC) AS rank FROM totals ORDER BY rank LIMIT ${limit};`,
+              `Return the ${columnLabel(target, target.displayColumn)}, total ${measureLabel(measureReference)}, and position for the ${limit} ${target.plural} with the highest totals. Positions start at 1 and remain unique when totals tie.`,
+              `WITH totals AS (${totals}) SELECT label, total, ROW_NUMBER() OVER (ORDER BY total DESC, label ASC) AS position FROM totals ORDER BY position LIMIT ${limit};`,
               3,
+              answer(
+                [
+                  columnLabel(target, target.displayColumn),
+                  `total ${measureLabel(measureReference)}`,
+                  "position",
+                ],
+                `One row per selected ${target.singular}; only ${target.plural} with at least one related ${measureReference.table.singular} are considered. Return exactly ${limit} rows.`,
+                `Highest total first; ties by ${columnLabel(target, target.displayColumn)} ascending. Position is ROW_NUMBER order starting at 1.`,
+              ),
               "required",
             ),
           ];
@@ -344,9 +448,17 @@ function buildFamily(
             mode,
             family,
             `Find above-average ${target.plural}`,
-            `Return every ${target.singular} ${columnLabel(target, target.displayColumn)} and total ${measureReference.column.label} when that total is above the average total, highest first.`,
+            `Return the ${columnLabel(target, target.displayColumn)} and total ${measureLabel(measureReference)} for each ${target.singular} whose total is above the average among ${target.plural} with at least one related ${measureReference.table.singular}.`,
             `WITH totals AS (${totals}) SELECT label, total FROM totals WHERE total > (SELECT AVG(total) FROM totals) ORDER BY total DESC, label ASC;`,
             2,
+            answer(
+              [
+                columnLabel(target, target.displayColumn),
+                `total ${measureLabel(measureReference)}`,
+              ],
+              `One row per qualifying ${target.singular}. The comparison population includes only ${target.plural} with at least one related ${measureReference.table.singular}.`,
+              `Highest total first; ties by ${columnLabel(target, target.displayColumn)} ascending.`,
+            ),
             "required",
           ),
         ];
@@ -365,6 +477,10 @@ function buildFamily(
         `Return the ${columnLabel(parent, parent.displayColumn)} of every ${parent.singular} with no related ${child.plural}.`,
         `SELECT p.${parent.displayColumn} FROM ${parent.name} p WHERE NOT EXISTS (SELECT 1 FROM ${child.name} c WHERE c.${relationship.childColumn} = p.${relationship.parentColumn});`,
         1,
+        answer(
+          [columnLabel(parent, parent.displayColumn)],
+          `One row per ${parent.singular} with no related ${child.plural}.`,
+        ),
       );
     });
 
@@ -387,6 +503,10 @@ function buildFamily(
             `Return the ${columnLabel(target, target.displayColumn)} of every ${target.singular} with no related ${reference.table.plural} where ${reference.column.label} is ${String(value)}.`,
             `SELECT target.${target.displayColumn} FROM ${target.name} target WHERE NOT EXISTS (SELECT 1 ${join.from} WHERE ${targetAlias}.id = target.id AND ${categoryAlias}.${reference.column.name} = ${literal(value)});`,
             1,
+            answer(
+              [columnLabel(target, target.displayColumn)],
+              `One row per ${target.singular} with no related ${reference.table.plural} whose ${reference.column.label} is ${String(value)}.`,
+            ),
           ),
         ];
       }),
@@ -395,6 +515,14 @@ function buildFamily(
   if (family === "monthly-total")
     return measures.flatMap((measureReference) =>
       dates.flatMap((dateReference) => {
+        if (
+          !hasSingleTargetPerSource(
+            domain,
+            measureReference.table.name,
+            dateReference.table.name,
+          )
+        )
+          return [];
         const join = joinPlan(
           domain,
           measureReference.table.name,
@@ -410,9 +538,15 @@ function buildFamily(
             mode,
             family,
             `Establish the monthly ${measureReference.column.label} trend`,
-            `Return every ${dateReference.column.label} month and its total ${measureReference.column.label}, in chronological order.`,
+            `Return each month represented in ${dateReference.column.label} as YYYY-MM and its total ${measureLabel(measureReference)}, in chronological order.`,
             `SELECT substr(${dateAlias}.${dateReference.column.name}, 1, 7) AS month, SUM(${measureAlias}.${measureReference.column.name}) AS total ${join.from} GROUP BY month ORDER BY month;`,
             2,
+            answer(
+              ["month (YYYY-MM)", `total ${measureLabel(measureReference)}`],
+              `One row per month represented by at least one matching ${measureReference.table.singular}. Each ${measureReference.table.singular} contributes once.`,
+              "Month ascending chronologically.",
+              ["Month must be returned as a YYYY-MM text value."],
+            ),
             "required",
           ),
         ];
@@ -423,6 +557,14 @@ function buildFamily(
     return dates.flatMap((dateReference) =>
       tables.flatMap((target) => {
         if (target.name === dateReference.table.name) return [];
+        if (
+          !hasSingleTargetPerSource(
+            domain,
+            dateReference.table.name,
+            target.name,
+          )
+        )
+          return [];
         const join = joinPlan(domain, dateReference.table.name, target.name);
         if (!join) return [];
         const dateAlias = join.aliases.get(dateReference.table.name);
@@ -435,9 +577,18 @@ function buildFamily(
             mode,
             family,
             `Find the latest ${dateReference.table.singular} per ${target.singular}`,
-            `Return each ${target.singular} ${columnLabel(target, target.displayColumn)}, its latest related ${dateReference.table.singular} ${columnLabel(dateReference.table, sourceDisplay)}, and that ${dateReference.column.label}.`,
+            `Return the ${columnLabel(target, target.displayColumn)}, latest related ${columnLabel(dateReference.table, sourceDisplay)}, and ${dateReference.column.label} for each ${target.singular}. If dates tie, choose the greatest ${columnLabel(dateReference.table, sourceDisplay)}.`,
             `WITH ranked AS (SELECT ${targetAlias}.${target.displayColumn} AS group_label, ${dateAlias}.${sourceDisplay} AS item_label, ${dateAlias}.${dateReference.column.name} AS item_date, ROW_NUMBER() OVER (PARTITION BY ${targetAlias}.id ORDER BY ${dateAlias}.${dateReference.column.name} DESC, ${dateAlias}.${sourceDisplay} DESC) AS row_number ${join.from}) SELECT group_label, item_label, item_date FROM ranked WHERE row_number = 1;`,
             3,
+            answer(
+              [
+                columnLabel(target, target.displayColumn),
+                columnLabel(dateReference.table, sourceDisplay),
+                dateReference.column.label,
+              ],
+              `One row per ${target.singular} with at least one related ${dateReference.table.singular}.`,
+              `Choose the latest ${dateReference.column.label}; ties use ${columnLabel(dateReference.table, sourceDisplay)} descending.`,
+            ),
           ),
         ];
       }),
@@ -454,6 +605,7 @@ function candidate(
   prompt: string,
   solution: string,
   expectedColumns: number,
+  answer: AnswerSpecification,
   order: Objective["order"] = "irrelevant",
   numericPrecision?: readonly NumericPrecisionRule[],
 ): ObjectiveCandidate {
@@ -463,6 +615,7 @@ function candidate(
       family,
       title,
       prompt,
+      answer,
       starterQuery: mode === "easy" ? starterFor(solution) : "",
       order,
     },
@@ -472,6 +625,15 @@ function candidate(
     expectedColumns,
     numericPrecision,
   };
+}
+
+function answer(
+  columns: readonly string[],
+  rowMeaning: string,
+  ordering?: string,
+  valueNotes?: readonly string[],
+): AnswerSpecification {
+  return { columns, rowMeaning, ordering, valueNotes };
 }
 
 function columnsOfKind(domain: DomainSpec, kind: ColumnSpec["kind"]) {
@@ -508,6 +670,20 @@ function tableByName(domain: DomainSpec, name: string) {
 function columnLabel(table: TableSpec, name: string) {
   if (name === "id") return `${table.singular} id`;
   return table.columns.find((column) => column.name === name)?.label ?? name;
+}
+
+function measureLabel(reference: ColumnReference) {
+  return `${reference.column.label}${reference.column.name.endsWith("_cents") ? " (in cents)" : ""}`;
+}
+
+function hasSingleTargetPerSource(
+  domain: DomainSpec,
+  sourceTable: string,
+  targetTable: string,
+) {
+  if (sourceTable === targetTable) return true;
+  const path = findPath(domain, sourceTable, targetTable);
+  return Boolean(path?.every((step) => step.currentTable === step.childTable));
 }
 
 function literal(value: string | number) {
