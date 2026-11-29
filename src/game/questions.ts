@@ -6,6 +6,7 @@ import type {
 } from "./domains";
 import { choose, hash, integer, randomFor, rotate } from "./random";
 import type { Difficulty, Objective, ObjectiveFamily } from "./types";
+import type { NumericPrecisionRule } from "./validation";
 
 export type DatasetTable = {
   name: string;
@@ -19,6 +20,7 @@ export type ObjectiveCandidate = {
   minimumRows: number;
   maximumRows: number;
   expectedColumns: number;
+  numericPrecision?: readonly NumericPrecisionRule[];
 };
 
 const familiesByDifficulty: Record<Difficulty, readonly ObjectiveFamily[]> = {
@@ -214,15 +216,23 @@ function buildFamily(
             ? `${aggregate}(${measureAlias}.${measureReference.column.name})`
             : `${aggregate}(${measureAlias}.${measureReference.column.name}), 2)`;
         const noun = family === "group-total" ? "total" : "average";
+        const precisionNote =
+          family === "group-average"
+            ? " Average values are compared to two decimal places; rounding in your query is optional."
+            : "";
         return [
           candidate(
             seed,
             mode,
             family,
             `Compare ${measureReference.table.plural} by ${categoryReference.column.label}`,
-            `Return every ${categoryReference.column.label} and its ${noun} ${measureReference.column.label}.`,
+            `Return every ${categoryReference.column.label} and its ${noun} ${measureReference.column.label}.${precisionNote}`,
             `SELECT ${categoryAlias}.${categoryReference.column.name}, ${expression} ${join.from} GROUP BY ${categoryAlias}.${categoryReference.column.name};`,
             2,
+            "irrelevant",
+            family === "group-average"
+              ? [{ column: 1, decimalPlaces: 2 }]
+              : undefined,
           ),
         ];
       }),
@@ -445,6 +455,7 @@ function candidate(
   solution: string,
   expectedColumns: number,
   order: Objective["order"] = "irrelevant",
+  numericPrecision?: readonly NumericPrecisionRule[],
 ): ObjectiveCandidate {
   return {
     objective: {
@@ -459,6 +470,7 @@ function candidate(
     minimumRows: 1,
     maximumRows: family === "related-filter" ? 120 : 80,
     expectedColumns,
+    numericPrecision,
   };
 }
 

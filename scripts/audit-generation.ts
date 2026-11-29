@@ -1,6 +1,7 @@
 import initSqlJs from "sql.js";
 import { buildCase } from "../src/game/generator";
 import type { Difficulty, ObjectiveFamily } from "../src/game/types";
+import { matchesExpected } from "../src/game/validation";
 
 const expectedFamilyCounts: Record<Difficulty, number> = {
   easy: 5,
@@ -14,6 +15,20 @@ const report: Record<
   string,
   { domains: number; families: number; runs: number }
 > = {};
+
+const precisionExpectation = {
+  values: [["North", 10.24]],
+  order: "irrelevant" as const,
+  numericPrecision: [{ column: 1, decimalPlaces: 2 }],
+};
+if (!matchesExpected([["North", 10.239]], precisionExpectation))
+  throw new Error("Numeric precision rejected an equivalent raw average.");
+if (!matchesExpected([["North", "10.24"]], precisionExpectation))
+  throw new Error(
+    "Numeric precision rejected an equivalent formatted average.",
+  );
+if (matchesExpected([["North", 10.25]], precisionExpectation))
+  throw new Error("Numeric precision accepted an incorrect average.");
 
 for (const mode of modes) {
   const domains = new Set<string>();
@@ -47,7 +62,6 @@ for (const mode of modes) {
         return false;
       }
     });
-    database.close();
     if (!selected) throw new Error(`${mode}:${seed} had no valid objective.`);
     if (selected.objective.family !== generated.candidates[0].objective.family)
       throw new Error(`${mode}:${seed} fell back to another family.`);
@@ -57,6 +71,31 @@ for (const mode of modes) {
       !selected.solution.includes("NOT EXISTS")
     )
       throw new Error(`${mode}:${seed} used an unsafe absence query.`);
+    if (selected.objective.family === "group-average") {
+      if (
+        !selected.objective.prompt.includes("compared to two decimal places") ||
+        selected.numericPrecision?.[0]?.column !== 1 ||
+        selected.numericPrecision[0].decimalPlaces !== 2
+      )
+        throw new Error(
+          `${mode}:${seed} omitted its average precision policy.`,
+        );
+      const expected = database.exec(selected.solution)[0];
+      const unrounded = database.exec(
+        selected.solution.replace(/ROUND\(AVG\(([^)]+)\), 2\)/, "AVG($1)"),
+      )[0];
+      if (
+        !expected ||
+        !unrounded ||
+        !matchesExpected(unrounded.values, {
+          values: expected.values,
+          order: selected.objective.order,
+          numericPrecision: selected.numericPrecision,
+        })
+      )
+        throw new Error(`${mode}:${seed} rejected an unrounded average.`);
+    }
+    database.close();
     families.add(selected.objective.family);
   }
 

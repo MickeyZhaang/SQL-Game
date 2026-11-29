@@ -3,14 +3,13 @@ import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
 import { buildCase } from "./generator";
 import type {
   Difficulty,
-  Objective,
   QueryResult,
   WorkerMessage,
   WorkerRequest,
 } from "./types";
+import { matchesExpected, type ExpectedResult } from "./validation";
 
 type Value = string | number | null;
-type ExpectedResult = { values: Value[][]; order: Objective["order"] };
 
 let database: Database | undefined;
 let expectedResult: ExpectedResult | undefined;
@@ -19,33 +18,6 @@ let initializationId = 0;
 
 function send(message: WorkerMessage) {
   self.postMessage(message);
-}
-
-function normalizeRow(row: Value[]) {
-  return JSON.stringify(
-    row.map((value) =>
-      value === null
-        ? null
-        : typeof value === "number"
-          ? Number(value)
-          : String(value),
-    ),
-  );
-}
-
-function matchesExpected(values: Value[][], expected: ExpectedResult) {
-  if (
-    values.length !== expected.values.length ||
-    values.some((row) => row.length !== expected.values[0]?.length)
-  )
-    return false;
-  const actualRows = values.map(normalizeRow);
-  const expectedRows = expected.values.map(normalizeRow);
-  if (expected.order === "required")
-    return actualRows.every((row, index) => row === expectedRows[index]);
-  actualRows.sort();
-  expectedRows.sort();
-  return actualRows.every((row, index) => row === expectedRows[index]);
 }
 
 function formatSolution(query: string) {
@@ -147,6 +119,7 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
   expectedResult = {
     values: selectedResult.values as Value[][],
     order: selected.objective.order,
+    numericPrecision: selected.numericPrecision,
   };
   send({
     type: "progress",
