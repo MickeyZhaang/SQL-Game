@@ -1,7 +1,7 @@
 import initSqlJs from "sql.js";
 import { buildCase } from "../src/game/generator";
 import type { Difficulty, ObjectiveFamily } from "../src/game/types";
-import { matchesExpected } from "../src/game/validation";
+import { isReadOnlyQuery, matchesExpected } from "../src/game/validation";
 
 const expectedFamilyCounts: Record<Difficulty, number> = {
   easy: 5,
@@ -29,6 +29,39 @@ if (!matchesExpected([["North", "10.24"]], precisionExpectation))
   );
 if (matchesExpected([["North", 10.25]], precisionExpectation))
   throw new Error("Numeric precision accepted an incorrect average.");
+if (
+  !matchesExpected([["North", "10"]], {
+    values: [["North", 10]],
+    order: "irrelevant",
+  })
+)
+  throw new Error("Validation rejected equivalent numeric text.");
+if (!isReadOnlyQuery("-- inspect the result\nSELECT 1"))
+  throw new Error("A leading line comment blocked a read-only query.");
+if (
+  !isReadOnlyQuery(
+    "/* inspect the result */\nWITH value AS (SELECT 1) SELECT * FROM value",
+  )
+)
+  throw new Error("A leading block comment blocked a read-only query.");
+if (isReadOnlyQuery("-- unsafe\nDELETE FROM records"))
+  throw new Error("A leading comment bypassed read-only query validation.");
+
+const aggregateFamilies = new Set<ObjectiveFamily>([
+  "group-total",
+  "group-average",
+  "top-groups",
+  "ranked-groups",
+  "above-average",
+  "filtered-total",
+  "monthly-total",
+]);
+
+function tablePath(solution: string) {
+  return [...solution.matchAll(/\b(?:FROM|JOIN)\s+(\w+)\s+t\d+/gi)].map(
+    (match) => match[1],
+  );
+}
 
 for (const mode of modes) {
   const domains = new Set<string>();
@@ -39,6 +72,48 @@ for (const mode of modes) {
     const duplicate = buildCase(seed, mode);
     if (JSON.stringify(generated) !== JSON.stringify(duplicate))
       throw new Error(`${mode}:${seed} was not deterministic.`);
+
+    for (const candidate of generated.candidates) {
+      if (
+        candidate.objective.answer.columns.length !== candidate.expectedColumns
+      )
+        throw new Error(
+          `${mode}:${seed}:${candidate.objective.family} described the wrong number of columns.`,
+        );
+      if (
+        candidate.objective.order === "required" &&
+        !candidate.objective.answer.ordering
+      )
+        throw new Error(
+          `${mode}:${seed}:${candidate.objective.family} omitted required ordering.`,
+        );
+      if (
+        candidate.solution.includes("_cents") &&
+        !candidate.objective.answer.columns.some((column) =>
+          column.includes("in cents"),
+        )
+      )
+        throw new Error(
+          `${mode}:${seed}:${candidate.objective.family} omitted monetary units.`,
+        );
+      if (aggregateFamilies.has(candidate.objective.family)) {
+        const path = tablePath(candidate.solution);
+        for (let pathIndex = 1; pathIndex < path.length; pathIndex += 1) {
+          const source = path[pathIndex - 1];
+          const target = path[pathIndex];
+          if (
+            !generated.world.relationships.some(
+              (relationship) =>
+                relationship.fromTable === source &&
+                relationship.toTable === target,
+            )
+          )
+            throw new Error(
+              `${mode}:${seed}:${candidate.objective.family} can multiply ${source} rows through ${target}.`,
+            );
+        }
+      }
+    }
 
     domains.add(generated.world.caseId);
     const database = new SQL.Database();

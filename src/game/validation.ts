@@ -26,7 +26,16 @@ function normalizeValue(
       return Number(numericValue.toFixed(decimalPlaces));
   }
   if (value === null) return null;
-  return typeof value === "number" ? Number(value) : String(value);
+  if (typeof value === "number") return Number(value);
+  const numericValue = value.trim() ? Number(value) : Number.NaN;
+  return Number.isFinite(numericValue) ? numericValue : String(value);
+}
+
+export function isReadOnlyQuery(query: string) {
+  const statement = query
+    .trimStart()
+    .replace(/^(?:(?:--[^\r\n]*(?:\r?\n|$)|\/\*[\s\S]*?\*\/)\s*)+/, "");
+  return /^(SELECT|WITH)\b/i.test(statement);
 }
 
 function normalizeRow(

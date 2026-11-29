@@ -7,7 +7,11 @@ import type {
   WorkerMessage,
   WorkerRequest,
 } from "./types";
-import { matchesExpected, type ExpectedResult } from "./validation";
+import {
+  isReadOnlyQuery,
+  matchesExpected,
+  type ExpectedResult,
+} from "./validation";
 
 type Value = string | number | null;
 
@@ -135,7 +139,7 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
 
 function execute(query: string, submitted: boolean) {
   if (!database) throw new Error("The workspace is still loading.");
-  if (!/^(SELECT|WITH)\b/i.test(query.trim()))
+  if (!isReadOnlyQuery(query))
     throw new Error(
       "Only read-only SELECT queries can be tested or submitted.",
     );
