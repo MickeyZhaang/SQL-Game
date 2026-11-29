@@ -255,11 +255,15 @@ function buildFamily(
         const measureAlias = join.aliases.get(measureReference.table.name);
         const categoryAlias = join.aliases.get(categoryReference.table.name);
         if (!measureAlias || !categoryAlias) return [];
-        const aggregate = family === "group-total" ? "SUM" : "ROUND(AVG";
+        const roundsAverage =
+          randomFor(`${seed}:${generationVersion}:group-average:rounding`)() >=
+          0.5;
         const expression =
           family === "group-total"
-            ? `${aggregate}(${measureAlias}.${measureReference.column.name})`
-            : `${aggregate}(${measureAlias}.${measureReference.column.name}), 2)`;
+            ? `SUM(${measureAlias}.${measureReference.column.name})`
+            : roundsAverage
+              ? `ROUND(AVG(${measureAlias}.${measureReference.column.name}), 2)`
+              : `AVG(${measureAlias}.${measureReference.column.name})`;
         const noun = family === "group-total" ? "total" : "average";
         const precisionNote =
           family === "group-average"

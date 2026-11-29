@@ -4,7 +4,7 @@ export type TableDefinition = {
   rowCount: number;
 };
 
-export const generationVersion = 3;
+export const generationVersion = 4;
 
 export type RelationshipDefinition = {
   fromTable: string;
