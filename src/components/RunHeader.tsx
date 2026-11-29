@@ -10,7 +10,7 @@ type RunHeaderProps = {
 export function RunHeader({ onOpenDebrief, onOpenNewRun }: RunHeaderProps) {
   return (
     <Header>
-      <Controls $gap="10px">
+      <Controls>
         <Button onClick={onOpenDebrief}>Debrief</Button>
         <PrimaryButton onClick={onOpenNewRun}>New run</PrimaryButton>
       </Controls>
@@ -32,6 +32,7 @@ const Header = styled.header`
 `;
 
 const Controls = styled(Inline)`
+  gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
   color: #9da594;

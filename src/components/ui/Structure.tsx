@@ -1,15 +1,13 @@
 import styled from "styled-components";
 
-export const Stack = styled.div<{ $gap?: string }>`
+export const Stack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ $gap = "0" }) => $gap};
 `;
 
-export const Inline = styled.div<{ $gap?: string }>`
+export const Inline = styled.div`
   display: flex;
   align-items: center;
-  gap: ${({ $gap = "0" }) => $gap};
 `;
 
 export const HeadingOne = styled.h1`

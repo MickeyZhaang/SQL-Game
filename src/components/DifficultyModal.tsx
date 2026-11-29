@@ -19,13 +19,13 @@ type DifficultyModalProps = {
 export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
   return (
     <Modal labelledBy="difficulty-title">
-      <Dialog $gap="22px">
-        <Stack $gap="9px">
+      <Dialog>
+        <DialogHeading>
           <Eyebrow>NEW INVESTIGATION</Eyebrow>
           <ModalTitle id="difficulty-title">Choose difficulty</ModalTitle>
           <ModalCopy>Every option starts a new seeded world.</ModalCopy>
-        </Stack>
-        <Options $gap="8px">
+        </DialogHeading>
+        <Options>
           {modes.map((option) => (
             <OptionButton key={option.id} onClick={() => onSelect(option.id)}>
               <OptionLabel>{option.label}</OptionLabel>
@@ -40,13 +40,16 @@ export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
 }
 
 const Dialog = styled(Stack)`
+  gap: 22px;
   padding: 26px;
 `;
 const ModalTitle = styled(HeadingTwo)``;
 const ModalCopy = styled(Body)`
   color: #9da594;
 `;
-const Options = styled(Stack)``;
+const Options = styled(Stack)`
+  gap: 8px;
+`;
 const OptionButton = styled(Button)`
   display: flex;
   align-items: baseline;
@@ -64,4 +67,8 @@ const OptionLabel = styled.strong``;
 const OptionDetail = styled.span`
   color: #9da594;
   font-size: 0.8rem;
+`;
+
+const DialogHeading = styled(Stack)`
+  gap: 9px;
 `;
