@@ -1,3 +1,5 @@
+import type { GenerationProgress } from "../game/types";
+import { GenerationLabel as StageLabel } from "./GenerationLabel";
 import type { Difficulty } from "../game/types";
 import styled from "styled-components";
 import { Eyebrow } from "./ui/Eyebrow";
@@ -6,7 +8,7 @@ import { Body, Code, HeadingOne } from "./ui/Structure";
 
 type LoadingScreenProps = {
   mode: Difficulty;
-  progress: { label: string; progress: number };
+  progress: GenerationProgress;
   seed: string;
 };
 
@@ -17,7 +19,9 @@ export function LoadingScreen({ mode, progress, seed }: LoadingScreenProps) {
       <LoadingTitle>
         Building a <Code>{mode}</Code> world from <Code>{seed}</Code>
       </LoadingTitle>
-      <LoadingCopy>{progress.label}</LoadingCopy>
+      <LoadingCopy>
+        <StageLabel stage={progress.stage} />
+      </LoadingCopy>
       <ProgressBar value={progress.progress} />
       <LoadingNote>
         This exact dataset can be restarted or shared using its seed.

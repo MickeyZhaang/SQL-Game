@@ -76,7 +76,12 @@ export type QueryResult = {
 };
 
 export type WorkerMessage =
-  | { type: "progress"; runId: string; label: string; progress: number }
+  | {
+      type: "progress";
+      runId: string;
+      stage: GenerationStage;
+      progress: number;
+    }
   | { type: "ready"; world: World }
   | { type: "result"; result: QueryResult }
   | { type: "solution"; query: string }
@@ -87,3 +92,17 @@ export type WorkerRequest =
   | { type: "test"; query: string }
   | { type: "submit"; query: string }
   | { type: "reveal" };
+
+export type QueryStatus = "in-progress" | "success" | "try-again";
+
+export type GenerationStage =
+  | "selecting"
+  | "opening"
+  | "loading"
+  | "verifying"
+  | "preparing"
+  | "starting"
+  | "finalizing"
+  | "ready"
+  | "failed";
+export type GenerationProgress = { stage: GenerationStage; progress: number };

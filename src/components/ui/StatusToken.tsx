@@ -1,12 +1,12 @@
 import styled from "styled-components";
 
-export type StatusTokenStatus = "in-progress" | "success" | "try-again";
+import type { QueryStatus } from "../../game/types";
 
 type StatusTokenProps = {
-  status: StatusTokenStatus;
+  status: QueryStatus;
 };
 
-const statusLabels: Record<StatusTokenStatus, string> = {
+const statusLabels: Record<QueryStatus, string> = {
   "in-progress": "In progress",
   success: "Success",
   "try-again": "Try again",
@@ -21,7 +21,7 @@ export function StatusToken({ status }: StatusTokenProps) {
   );
 }
 
-const Token = styled.span<{ $status: StatusTokenStatus }>`
+const Token = styled.span<{ $status: QueryStatus }>`
   display: inline-flex;
   align-items: center;
   gap: 7px;

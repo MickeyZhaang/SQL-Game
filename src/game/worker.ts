@@ -86,14 +86,14 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
   send({
     type: "progress",
     runId,
-    label: "Selecting a case file",
+    stage: "selecting",
     progress: 18,
   });
   const generated = buildCase(seed, mode);
   send({
     type: "progress",
     runId,
-    label: "Opening the SQLite workspace",
+    stage: "opening",
     progress: 43,
   });
   const SQL = await initSqlJs({ locateFile: () => wasmUrl });
@@ -102,7 +102,7 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
   send({
     type: "progress",
     runId,
-    label: "Loading relational records",
+    stage: "loading",
     progress: 67,
   });
   generated.loads.forEach(({ insert, rows }) => {
@@ -113,7 +113,7 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
   send({
     type: "progress",
     runId,
-    label: "Verifying the investigation",
+    stage: "verifying",
     progress: 82,
   });
   let selected: (typeof generated.candidates)[number] | undefined;
@@ -151,7 +151,7 @@ async function initialize(seed: string, mode: Difficulty, requestId: number) {
   send({
     type: "progress",
     runId,
-    label: "Preparing the investigation",
+    stage: "preparing",
     progress: 88,
   });
   send({
