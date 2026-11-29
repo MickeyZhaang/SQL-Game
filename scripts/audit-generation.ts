@@ -15,6 +15,7 @@ const report: Record<
   string,
   { domains: number; families: number; runs: number }
 > = {};
+const averageSolutionVariants = new Set<"raw" | "rounded">();
 
 const precisionExpectation = {
   values: [["North", 10.24]],
@@ -156,19 +157,22 @@ for (const mode of modes) {
           `${mode}:${seed} omitted its average precision policy.`,
         );
       const expected = database.exec(selected.solution)[0];
-      const unrounded = database.exec(
-        selected.solution.replace(/ROUND\(AVG\(([^)]+)\), 2\)/, "AVG($1)"),
-      )[0];
+      const roundsAverage = selected.solution.includes("ROUND(AVG(");
+      averageSolutionVariants.add(roundsAverage ? "rounded" : "raw");
+      const alternativeSolution = roundsAverage
+        ? selected.solution.replace(/ROUND\(AVG\(([^)]+)\), 2\)/, "AVG($1)")
+        : selected.solution.replace(/AVG\(([^)]+)\)/, "ROUND(AVG($1), 2)");
+      const alternative = database.exec(alternativeSolution)[0];
       if (
         !expected ||
-        !unrounded ||
-        !matchesExpected(unrounded.values, {
+        !alternative ||
+        !matchesExpected(alternative.values, {
           values: expected.values,
           order: selected.objective.order,
           numericPrecision: selected.numericPrecision,
         })
       )
-        throw new Error(`${mode}:${seed} rejected an unrounded average.`);
+        throw new Error(`${mode}:${seed} rejected an average variant.`);
     }
     database.close();
     families.add(selected.objective.family);
@@ -182,5 +186,8 @@ for (const mode of modes) {
     );
   report[mode] = { runs: 240, domains: domains.size, families: families.size };
 }
+
+if (averageSolutionVariants.size !== 2)
+  throw new Error("Seeded generation omitted an average solution variant.");
 
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
