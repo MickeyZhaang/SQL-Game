@@ -23,9 +23,7 @@ export function QueryResults({ result }: { result: QueryResult | null }) {
       {result ? (
         <ResultTable result={result} />
       ) : (
-        <EmptyMessage>
-          Test a query to inspect its output, then submit when ready.
-        </EmptyMessage>
+        <EmptyMessage>NO OUTPUT</EmptyMessage>
       )}
     </ResultsPanelContainer>
   );
@@ -100,7 +98,10 @@ const ResultStatus = styled.span`
 `;
 const EmptyMessage = styled(Body)`
   padding: 20px;
-  color: #969d90;
+  color: #7f8779;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 `;
 const TableScroll = styled.div`
   max-height: 280px;

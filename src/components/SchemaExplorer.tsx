@@ -15,8 +15,8 @@ export function SchemaExplorer({ isComplete, tables }: SchemaExplorerProps) {
         <Eyebrow>DATABASE</Eyebrow>
       </SchemaHeading>
       <FindingCount>
-        <FindingLabel>Investigation</FindingLabel>
-        <FindingValue>{isComplete ? "Closed" : "Open"}</FindingValue>
+        <FindingLabel>INVESTIGATION</FindingLabel>
+        <FindingValue>{isComplete ? "CLOSED" : "OPEN"}</FindingValue>
       </FindingCount>
       {tables.map((table) => (
         <TableCard key={table.name}>
@@ -59,7 +59,9 @@ const FindingCount = styled(Inline)`
   justify-content: space-between;
   padding: 14px 3px 2px;
   color: #9da594;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 `;
 
 const FindingLabel = styled.span``;

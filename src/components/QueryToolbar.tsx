@@ -21,19 +21,22 @@ export function QueryToolbar({
     <EditorHeading>
       <StatusToken status={queryStatus} />
       <EditorActions>
-        <Button
+        <ToolbarButton
           aria-pressed={Boolean(revealedQuery)}
           disabled={isComplete}
           onClick={onRevealToggle}
         >
-          {revealedQuery ? "Hide solution" : "Reveal solution"}
-        </Button>
-        <Button disabled={isComplete} onClick={() => onRun("test")}>
-          Test <Shortcut>⌘ + '</Shortcut>
-        </Button>
-        <PrimaryButton disabled={isComplete} onClick={() => onRun("submit")}>
-          Submit <Shortcut>⌘ + ↵</Shortcut>
-        </PrimaryButton>
+          {revealedQuery ? "HIDE SOLUTION" : "SOLUTION"}
+        </ToolbarButton>
+        <ToolbarButton disabled={isComplete} onClick={() => onRun("test")}>
+          TEST <Shortcut>⌘ + '</Shortcut>
+        </ToolbarButton>
+        <ToolbarPrimaryButton
+          disabled={isComplete}
+          onClick={() => onRun("submit")}
+        >
+          SUBMIT <Shortcut>⌘ + ↵</Shortcut>
+        </ToolbarPrimaryButton>
       </EditorActions>
     </EditorHeading>
   );
@@ -47,4 +50,15 @@ const EditorHeading = styled(Inline)`
 const EditorActions = styled(Inline)`
   gap: 8px;
   flex-wrap: wrap;
+`;
+
+const ToolbarButton = styled(Button)`
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+`;
+
+const ToolbarPrimaryButton = styled(PrimaryButton)`
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
 `;
