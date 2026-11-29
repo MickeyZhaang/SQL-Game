@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styled from "styled-components";
+import { AnswerSpecification } from "./AnswerSpecification";
 import { DataModel } from "./DataModel";
 import type { World } from "../game/types";
 import { Button } from "./ui/Button";
@@ -53,6 +54,10 @@ export function DebriefModal({
         <StorySection>
           <SectionTitle>Story</SectionTitle>
           <StoryCopy>{world.caseStory}</StoryCopy>
+        </StorySection>
+        <StorySection>
+          <SectionTitle>What we are looking for...</SectionTitle>
+          <AnswerSpecification specification={world.objective.answer} />
         </StorySection>
         <StorySection>
           <SectionTitle>Data model</SectionTitle>

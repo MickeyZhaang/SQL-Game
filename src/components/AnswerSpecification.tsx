@@ -38,11 +38,10 @@ export function AnswerSpecification({
 }
 
 const Specification = styled(Stack)`
-  gap: 7px;
-  max-width: 760px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #31372e;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid #30352d;
+  background: #151714;
 `;
 
 const SpecificationRow = styled.div`
