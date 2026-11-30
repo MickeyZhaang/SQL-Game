@@ -4,25 +4,15 @@ import { Eyebrow } from "../ui/Eyebrow";
 import { Body, HeadingTwo } from "../ui/Structure";
 
 type InvestigationBriefProps = {
-  isComplete: boolean;
   objective: Objective;
 };
 
-export function InvestigationBrief({
-  isComplete,
-  objective,
-}: InvestigationBriefProps) {
+export function InvestigationBrief({ objective }: InvestigationBriefProps) {
   return (
     <CaseFile>
-      <Eyebrow>{isComplete ? "CASE COMPLETE" : "INVESTIGATION"}</Eyebrow>
-      <BriefTitle>
-        {isComplete ? "The case file is complete" : objective.title}
-      </BriefTitle>
-      <BriefCopy>
-        {isComplete
-          ? "Start a new run when you are ready to investigate another deterministic dataset."
-          : objective.prompt}
-      </BriefCopy>
+      <Eyebrow>INVESTIGATION</Eyebrow>
+      <BriefTitle>{objective.title}</BriefTitle>
+      <BriefCopy>{objective.prompt}</BriefCopy>
     </CaseFile>
   );
 }

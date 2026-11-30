@@ -45,7 +45,7 @@ function App() {
         onOpenDebrief={() => setIsDebriefOpen(true)}
         onOpenNewRun={() => setIsDifficultyPickerOpen(true)}
       />
-      <InvestigationBrief isComplete={isComplete} objective={world.objective} />
+      <InvestigationBrief objective={world.objective} />
       <Workspace>
         <SchemaExplorer isComplete={isComplete} tables={world.tables} />
         <QueryWorkspace
