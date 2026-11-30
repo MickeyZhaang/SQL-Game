@@ -1,33 +1,21 @@
-import type {
-  ColumnSpec,
-  DomainSpec,
-  GeneratedValue,
-  TableSpec,
-} from "./domains";
+import type { DomainSpec } from "./domains";
 import { choose, hash, integer, randomFor, rotate } from "./random";
-import type {
-  AnswerSpecification,
-  Difficulty,
-  Objective,
-  ObjectiveFamily,
-} from "./types";
+import type { Difficulty, ObjectiveFamily } from "./types";
 import { generationVersion } from "./types";
-import type { NumericPrecisionRule } from "./validation";
+import {
+  answer,
+  candidate,
+  columnLabel,
+  columnsOfKind,
+  literal,
+  measureLabel,
+  tableByName,
+  valuesFor,
+} from "./questions/helpers";
+import { hasSingleTargetPerSource, joinPlan } from "./questions/relationships";
 
-export type DatasetTable = {
-  name: string;
-  columns: string[];
-  rows: GeneratedValue[][];
-};
-
-export type ObjectiveCandidate = {
-  objective: Objective;
-  solution: string;
-  minimumRows: number;
-  maximumRows: number;
-  expectedColumns: number;
-  numericPrecision?: readonly NumericPrecisionRule[];
-};
+export type { DatasetTable, ObjectiveCandidate } from "./questions/types";
+import type { DatasetTable } from "./questions/types";
 
 const familiesByDifficulty: Record<Difficulty, readonly ObjectiveFamily[]> = {
   easy: [
@@ -53,25 +41,6 @@ const familiesByDifficulty: Record<Difficulty, readonly ObjectiveFamily[]> = {
     "latest-per-group",
     "above-average",
   ],
-};
-
-type ColumnReference = {
-  table: TableSpec;
-  column: ColumnSpec;
-};
-
-type PathStep = {
-  currentTable: string;
-  nextTable: string;
-  childTable: string;
-  childColumn: string;
-  parentTable: string;
-  parentColumn: string;
-};
-
-type JoinPlan = {
-  from: string;
-  aliases: Map<string, string>;
 };
 
 export function familyForSeed(seed: string, mode: Difficulty) {
@@ -639,166 +608,4 @@ function buildFamily(
     );
 
   return [];
-}
-
-function candidate(
-  seed: string,
-  mode: Difficulty,
-  family: ObjectiveFamily,
-  title: string,
-  prompt: string,
-  solution: string,
-  expectedColumns: number,
-  answer: AnswerSpecification,
-  order: Objective["order"] = "irrelevant",
-  numericPrecision?: readonly NumericPrecisionRule[],
-): ObjectiveCandidate {
-  return {
-    objective: {
-      id: `${family}-${hash(`${seed}:${solution}`).toString(16)}`,
-      family,
-      title,
-      prompt,
-      answer,
-      starterQuery: mode === "easy" ? starterFor(solution) : "",
-      order,
-    },
-    solution,
-    minimumRows: 1,
-    maximumRows: family === "related-filter" ? 120 : 80,
-    expectedColumns,
-    numericPrecision,
-  };
-}
-
-function answer(
-  columns: readonly string[],
-  rowMeaning: string,
-  ordering?: string,
-  valueNotes?: readonly string[],
-): AnswerSpecification {
-  return { columns, rowMeaning, ordering, valueNotes };
-}
-
-function columnsOfKind(domain: DomainSpec, kind: ColumnSpec["kind"]) {
-  return domain.tables.flatMap((table) =>
-    table.columns
-      .filter((column) => column.kind === kind)
-      .map((column) => ({ table, column }) as ColumnReference),
-  );
-}
-
-function valuesFor(
-  dataset: readonly DatasetTable[],
-  reference: ColumnReference,
-) {
-  const table = dataset.find((entry) => entry.name === reference.table.name);
-  if (!table) return [];
-  const index = table.columns.indexOf(reference.column.name);
-  if (index < 0) return [];
-  return [
-    ...new Set(
-      table.rows
-        .map((row) => row[index])
-        .filter((value): value is string | number => value !== null),
-    ),
-  ];
-}
-
-function tableByName(domain: DomainSpec, name: string) {
-  const table = domain.tables.find((entry) => entry.name === name);
-  if (!table) throw new Error(`Unknown table ${name}.`);
-  return table;
-}
-
-function columnLabel(table: TableSpec, name: string) {
-  if (name === "id") return `${table.singular} id`;
-  return table.columns.find((column) => column.name === name)?.label ?? name;
-}
-
-function measureLabel(reference: ColumnReference) {
-  return reference.column.label;
-}
-
-function hasSingleTargetPerSource(
-  domain: DomainSpec,
-  sourceTable: string,
-  targetTable: string,
-) {
-  if (sourceTable === targetTable) return true;
-  const path = findPath(domain, sourceTable, targetTable);
-  return Boolean(path?.every((step) => step.currentTable === step.childTable));
-}
-
-function literal(value: string | number) {
-  return typeof value === "number"
-    ? String(value)
-    : `'${value.replaceAll("'", "''")}'`;
-}
-
-function starterFor(solution: string) {
-  const source = solution.match(/\bFROM\s+([\w]+)/i)?.[1];
-  return source ? `SELECT\nFROM ${source};` : "SELECT\nFROM";
-}
-
-function joinPlan(
-  domain: DomainSpec,
-  startTable: string,
-  targetTable: string,
-  joinType = "JOIN",
-): JoinPlan | undefined {
-  if (startTable === targetTable)
-    return {
-      from: `FROM ${startTable} t0`,
-      aliases: new Map([[startTable, "t0"]]),
-    };
-  const path = findPath(domain, startTable, targetTable);
-  if (!path) return undefined;
-  const aliases = new Map<string, string>([[startTable, "t0"]]);
-  const clauses = [`FROM ${startTable} t0`];
-  path.forEach((step, index) => {
-    const currentAlias = aliases.get(step.currentTable);
-    const nextAlias = `t${index + 1}`;
-    if (!currentAlias) throw new Error("A join path lost its current alias.");
-    aliases.set(step.nextTable, nextAlias);
-    const condition =
-      step.currentTable === step.childTable
-        ? `${currentAlias}.${step.childColumn} = ${nextAlias}.${step.parentColumn}`
-        : `${nextAlias}.${step.childColumn} = ${currentAlias}.${step.parentColumn}`;
-    clauses.push(`${joinType} ${step.nextTable} ${nextAlias} ON ${condition}`);
-  });
-  return { from: clauses.join(" "), aliases };
-}
-
-function findPath(domain: DomainSpec, startTable: string, targetTable: string) {
-  const queue: Array<{ table: string; path: PathStep[] }> = [
-    { table: startTable, path: [] },
-  ];
-  const visited = new Set([startTable]);
-  while (queue.length) {
-    const current = queue.shift();
-    if (!current) break;
-    for (const relationship of domain.relationships) {
-      const nextTable =
-        relationship.childTable === current.table
-          ? relationship.parentTable
-          : relationship.parentTable === current.table
-            ? relationship.childTable
-            : undefined;
-      if (!nextTable || visited.has(nextTable)) continue;
-      const step: PathStep = {
-        currentTable: current.table,
-        nextTable,
-        childTable: relationship.childTable,
-        childColumn: relationship.childColumn,
-        parentTable: relationship.parentTable,
-        parentColumn: relationship.parentColumn,
-      };
-      const path = [...current.path, step];
-      if (nextTable === targetTable) return path;
-      visited.add(nextTable);
-      queue.push({ table: nextTable, path });
-    }
-  }
-  return undefined;
 }
