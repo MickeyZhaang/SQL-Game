@@ -140,6 +140,19 @@ for (const mode of modes) {
       }
     });
     if (!selected) throw new Error(`${mode}:${seed} had no valid objective.`);
+    if (selected.objective.family === "repair-missing-counts") {
+      const expected = database.exec(selected.solution)[0];
+      const starter = database.exec(selected.objective.starterQuery)[0];
+      if (
+        !expected ||
+        !starter ||
+        matchesExpected(starter.values, {
+          values: expected.values,
+          order: selected.objective.order,
+        })
+      )
+        throw new Error(`${mode}:${seed} did not expose the repair bug.`);
+    }
     if (selected.objective.family !== generated.candidates[0].objective.family)
       throw new Error(`${mode}:${seed} fell back to another family.`);
     if (

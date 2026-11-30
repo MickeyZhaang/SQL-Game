@@ -4,7 +4,7 @@ export type TableDefinition = {
   rowCount: number;
 };
 
-export const generationVersion = 5;
+export const generationVersion = 6;
 
 export type RelationshipDefinition = {
   fromTable: string;
@@ -28,6 +28,7 @@ export type ObjectiveFamily =
   | "missing-related"
   | "no-matching-related"
   | "monthly-total"
+  | "repair-missing-counts"
   | "ranked-groups"
   | "latest-per-group"
   | "above-average";

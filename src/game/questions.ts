@@ -49,7 +49,7 @@ const familiesByDifficulty: Record<Difficulty, readonly ObjectiveFamily[]> = {
     "missing-related",
     "no-matching-related",
     "monthly-total",
-    "ranked-groups",
+    "repair-missing-counts",
     "latest-per-group",
     "above-average",
   ],
@@ -486,6 +486,46 @@ function buildFamily(
           `One row per ${parent.singular} with no related ${child.plural}.`,
         ),
       );
+    });
+
+  if (family === "repair-missing-counts")
+    return domain.relationships.flatMap((relationship) => {
+      const parent = tableByName(domain, relationship.parentTable);
+      const child = tableByName(domain, relationship.childTable);
+      const parentData = dataset.find((table) => table.name === parent.name);
+      const childData = dataset.find((table) => table.name === child.name);
+      if (!parentData || !childData) return [];
+      const parentIdIndex = parentData.columns.indexOf(
+        relationship.parentColumn,
+      );
+      const childKeyIndex = childData.columns.indexOf(relationship.childColumn);
+      if (parentIdIndex < 0 || childKeyIndex < 0) return [];
+      const relatedIds = new Set(
+        childData.rows.map((row) => row[childKeyIndex]),
+      );
+      if (!parentData.rows.some((row) => !relatedIds.has(row[parentIdIndex])))
+        return [];
+      const fields = `p.${parent.displayColumn}, COUNT(c.id)`;
+      const join = `${parent.name} p JOIN ${child.name} c ON c.${relationship.childColumn} = p.${relationship.parentColumn}`;
+      const grouping = "GROUP BY p.id";
+      const result = candidate(
+        seed,
+        mode,
+        family,
+        `Fix ${child.singular} counts`,
+        `Fix the query to return the ${columnLabel(parent, parent.displayColumn)} and related ${child.singular} count for every ${parent.singular}, including those with no related ${child.plural}.`,
+        `SELECT ${fields} FROM ${parent.name} p LEFT JOIN ${child.name} c ON c.${relationship.childColumn} = p.${relationship.parentColumn} ${grouping};`,
+        2,
+        answer(
+          [
+            columnLabel(parent, parent.displayColumn),
+            `${child.singular} count`,
+          ],
+          `One row per ${parent.singular}, including those with no related ${child.plural}; count each related ${child.singular} once.`,
+        ),
+      );
+      result.objective.starterQuery = `SELECT ${fields} FROM ${join} ${grouping};`;
+      return [result];
     });
 
   if (family === "no-matching-related")

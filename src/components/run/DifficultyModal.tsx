@@ -8,7 +8,7 @@ import { Body, HeadingTwo, Stack } from "../ui/Structure";
 const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
   { id: "easy", label: "Easy", detail: "Selects and basic joins" },
   { id: "medium", label: "Medium", detail: "Joins and aggregations" },
-  { id: "hard", label: "Hard", detail: "Full SQL investigation" },
+  { id: "hard", label: "Hard", detail: "Investigations and query repair" },
 ];
 
 type DifficultyModalProps = {
