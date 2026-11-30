@@ -1,7 +1,13 @@
 import type { TableDefinition } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "../ui/Eyebrow";
-import { Body, HeadingThree, Inline, UnorderedList } from "../ui/Structure";
+import {
+  Body,
+  Eyebrow,
+  HeadingThree,
+  Inline,
+  theme,
+  UnorderedList,
+} from "../ui";
 
 type SchemaExplorerProps = {
   tables: TableDefinition[];
@@ -29,16 +35,16 @@ export function SchemaExplorer({ tables }: SchemaExplorerProps) {
 }
 
 const Schema = styled.aside`
-  padding: 18px 14px;
-  border-right: 1px solid #31372e;
-  background: #161916;
+  padding: ${theme.space[18]} ${theme.space[14]};
+  border-right: 1px solid ${theme.color.border};
+  background: ${theme.color.surfaceSidebar};
 
   @media (max-width: 720px) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: ${theme.space[8]};
     border-right: 0;
-    border-bottom: 1px solid #31372e;
+    border-bottom: 1px solid ${theme.color.border};
   }
 `;
 
@@ -52,9 +58,9 @@ const SchemaHeading = styled(Inline)`
 
 const TableCard = styled.section`
   margin-top: 12px;
-  padding: 14px 11px;
-  border: 1px solid #30352d;
-  background: #1b1f1a;
+  padding: ${theme.space[14]} ${theme.space[11]};
+  border: 1px solid ${theme.color.borderSubtle};
+  background: ${theme.color.surfaceCard};
 
   @media (max-width: 720px) {
     margin: 0;
@@ -65,8 +71,8 @@ const TableName = styled(HeadingThree)``;
 
 const RecordCount = styled(Body)`
   margin-top: 3px;
-  color: #8f9689;
-  font-size: 0.75rem;
+  color: ${theme.color.textFaint};
+  font-size: ${theme.fontSize.small};
 `;
 
 const ColumnList = styled(UnorderedList)`
@@ -75,14 +81,14 @@ const ColumnList = styled(UnorderedList)`
 
 const ColumnItem = styled.li`
   padding: 4px 0;
-  color: #c2c6bc;
+  color: ${theme.color.textSecondary};
   font:
     0.75rem ui-monospace,
     monospace;
 
   &::before {
     margin-right: 7px;
-    color: #d6e68e;
+    color: ${theme.color.accent};
     content: "·";
   }
 `;

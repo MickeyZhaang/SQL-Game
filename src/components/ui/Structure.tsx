@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { theme } from "./theme";
 
 export const Stack = styled.div`
   display: flex;
@@ -12,20 +13,20 @@ export const Inline = styled.div`
 
 export const HeadingOne = styled.h1`
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: ${theme.fontSize.headingOne};
   font-weight: 600;
   letter-spacing: -0.055em;
 `;
 
 export const HeadingTwo = styled.h2`
   margin: 0;
-  font-size: 1.25rem;
+  font-size: ${theme.fontSize.headingTwo};
   letter-spacing: -0.025em;
 `;
 
 export const HeadingThree = styled.h3`
   margin: 0;
-  font-size: 1rem;
+  font-size: ${theme.fontSize.headingThree};
   font-weight: 600;
 `;
 
@@ -34,9 +35,9 @@ export const Body = styled.p`
 `;
 
 export const Code = styled.code`
-  color: #d6e68e;
+  color: ${theme.color.accent};
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85em;
+  font-size: ${theme.fontSize.code};
 `;
 
 export const UnorderedList = styled.ul`

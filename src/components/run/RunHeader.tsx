@@ -1,6 +1,5 @@
 import styled from "styled-components";
-import { Button, PrimaryButton } from "../ui/Button";
-import { Inline } from "../ui/Structure";
+import { Button, Inline, PrimaryButton, theme } from "../ui";
 
 type RunHeaderProps = {
   onOpenDebrief: () => void;
@@ -22,7 +21,7 @@ const Header = styled.header`
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  gap: 24px;
+  gap: ${theme.space[24]};
   max-width: 1440px;
   margin: 0 auto 28px;
 
@@ -32,11 +31,11 @@ const Header = styled.header`
 `;
 
 const Controls = styled(Inline)`
-  gap: 10px;
+  gap: ${theme.space[10]};
   flex-wrap: wrap;
   justify-content: flex-end;
-  color: #9da594;
-  font-size: 0.85rem;
+  color: ${theme.color.textSubtle};
+  font-size: ${theme.fontSize.body};
 
   @media (max-width: 720px) {
     justify-content: flex-start;

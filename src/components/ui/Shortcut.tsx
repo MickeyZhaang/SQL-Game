@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import styled from "styled-components";
+import { theme } from "./theme";
 
 export function Shortcut(props: HTMLAttributes<HTMLElement>) {
   return <Key {...props} />;
@@ -7,6 +8,6 @@ export function Shortcut(props: HTMLAttributes<HTMLElement>) {
 
 const Key = styled.kbd`
   margin-left: 8px;
-  color: #536037;
+  color: ${theme.color.accentDark};
   font-family: inherit;
 `;

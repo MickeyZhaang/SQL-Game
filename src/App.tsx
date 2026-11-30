@@ -7,6 +7,7 @@ import { SchemaExplorer } from "./components/investigation/SchemaExplorer";
 import { QueryWorkspace } from "./components/query/QueryWorkspace";
 import { DifficultyModal } from "./components/run/DifficultyModal";
 import { RunHeader } from "./components/run/RunHeader";
+import { theme } from "./components/ui";
 import { useGameSession } from "./hooks/useGameSession";
 
 function App() {
@@ -85,8 +86,8 @@ function App() {
 
 const GlobalStyle = createGlobalStyle`
   :root {
-    color: #e8e5dc;
-    background: #111310;
+    color: ${theme.color.text};
+    background: ${theme.color.canvas};
     font-family: Inter, ui-sans-serif, system-ui, sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -99,8 +100,8 @@ const GlobalStyle = createGlobalStyle`
 const GameShell = styled.main`
   min-height: 100vh;
   padding: 32px;
-  color: #e8e5dc;
-  background: #111310;
+  color: ${theme.color.text};
+  background: ${theme.color.canvas};
 
   @media (max-width: 720px) {
     padding: 18px;
@@ -113,7 +114,7 @@ const Workspace = styled.section`
   min-height: 600px;
   max-width: 1440px;
   margin: 0 auto;
-  border: 1px solid #31372e;
+  border: 1px solid ${theme.color.border};
 
   @media (max-width: 720px) {
     grid-template-columns: 1fr;

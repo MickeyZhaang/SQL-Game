@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import type { World } from "../../game/types";
-import { Code, Stack, UnorderedList } from "../ui/Structure";
+import { Code, Stack, theme, UnorderedList } from "../ui";
 export function DataModel({
   tables,
   relationships,
@@ -42,48 +42,48 @@ export function DataModel({
   );
 }
 const ModelTree = styled(Stack)`
-  gap: 15px;
-  padding: 14px 16px;
-  border: 1px solid #30352d;
-  background: #151714;
+  gap: ${theme.space[15]};
+  padding: ${theme.space[14]} ${theme.space[16]};
+  border: 1px solid ${theme.color.borderSubtle};
+  background: ${theme.color.surface};
   font-family: ui-monospace, monospace;
 `;
 const ModelBranch = styled(Stack)`
-  gap: 6px;
+  gap: ${theme.space[6]};
 `;
 const ModelHeader = styled.div`
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: ${theme.space[12]};
 `;
 const TableName = styled.strong``;
 const RowCount = styled.span`
-  color: #7f8779;
-  font-size: 0.7rem;
+  color: ${theme.color.textDim};
+  font-size: ${theme.fontSize.metadata};
 `;
 const ColumnList = styled(UnorderedList)`
   margin-left: 14px;
   padding-left: 12px;
-  border-left: 1px solid #3b4138;
+  border-left: 1px solid ${theme.color.borderStrong};
 `;
 const ColumnEntry = styled.li`
   display: flex;
   gap: 4px;
   padding: 2px 0;
-  color: #8f9689;
-  font-size: 0.72rem;
+  color: ${theme.color.textFaint};
+  font-size: ${theme.fontSize.compact};
 
   &::before {
-    color: #596052;
+    color: ${theme.color.textDim};
     content: "─";
   }
 `;
 const ColumnName = styled(Code)`
   padding: 0;
-  color: #aeb5a6;
+  color: ${theme.color.textMuted};
   background: transparent;
   font-size: inherit;
 `;
 const Relationship = styled.span`
-  color: #d6e68e;
+  color: ${theme.color.accent};
 `;

@@ -2,9 +2,7 @@ import type { GenerationProgress } from "../../game/types";
 import { GenerationLabel as StageLabel } from "./GenerationLabel";
 import type { Difficulty } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "../ui/Eyebrow";
-import { ProgressBar } from "../ui/ProgressBar";
-import { Body, Code, HeadingOne } from "../ui/Structure";
+import { Body, Code, Eyebrow, HeadingOne, ProgressBar, theme } from "../ui";
 
 type LoadingScreenProps = {
   mode: Difficulty;
@@ -33,9 +31,9 @@ export function LoadingScreen({ mode, progress, seed }: LoadingScreenProps) {
 const Shell = styled.main`
   display: grid;
   min-height: 100vh;
-  padding: 28px;
-  color: #e8e5dc;
-  background: #111310;
+  padding: ${theme.space[28]};
+  color: ${theme.color.text};
+  background: ${theme.color.canvas};
   place-content: center;
   text-align: center;
 `;
@@ -46,9 +44,9 @@ const LoadingTitle = styled(HeadingOne)`
 `;
 const LoadingCopy = styled(Body)`
   margin-top: 36px;
-  color: #c3c6bd;
+  color: ${theme.color.textSecondary};
 `;
 const LoadingNote = styled(Body)`
-  color: #7f8779;
-  font-size: 0.8rem;
+  color: ${theme.color.textDim};
+  font-size: ${theme.fontSize.body};
 `;

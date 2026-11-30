@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import styled from "styled-components";
+import { theme } from "./theme";
 
 export function Eyebrow(props: HTMLAttributes<HTMLParagraphElement>) {
   return <Label {...props} />;
@@ -7,8 +8,8 @@ export function Eyebrow(props: HTMLAttributes<HTMLParagraphElement>) {
 
 const Label = styled.p`
   margin-bottom: 9px;
-  color: #9da594;
-  font-size: 0.68rem;
+  color: ${theme.color.textSubtle};
+  font-size: ${theme.fontSize.eyebrow};
   font-weight: 700;
   letter-spacing: 0.14em;
 `;

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import type { AnswerSpecification as AnswerSpecificationValue } from "../../game/types";
-import { Body, Stack } from "../ui/Structure";
+import { Body, Stack, theme } from "../ui";
 
 type AnswerSpecificationProps = {
   specification: AnswerSpecificationValue;
@@ -38,29 +38,29 @@ export function AnswerSpecification({
 }
 
 const Specification = styled(Stack)`
-  gap: 9px;
-  padding: 16px;
-  border: 1px solid #30352d;
-  background: #151714;
+  gap: ${theme.space[9]};
+  padding: ${theme.space[16]};
+  border: 1px solid ${theme.color.borderSubtle};
+  background: ${theme.color.surface};
 `;
 
 const SpecificationRow = styled.div`
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
-  gap: 12px;
+  gap: ${theme.space[12]};
   align-items: baseline;
 `;
 
 const SpecificationLabel = styled(Body)`
-  color: #8f9689;
-  font-size: 0.7rem;
+  color: ${theme.color.textFaint};
+  font-size: ${theme.fontSize.metadata};
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 `;
 
 const SpecificationValue = styled(Body)`
-  color: #aeb5a6;
-  font-size: 0.78rem;
+  color: ${theme.color.textMuted};
+  font-size: ${theme.fontSize.detail};
   line-height: 1.45;
 `;

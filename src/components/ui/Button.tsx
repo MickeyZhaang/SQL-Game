@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import styled from "styled-components";
+import { theme } from "./theme";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -12,15 +13,16 @@ export function PrimaryButton(props: ButtonProps) {
 }
 
 const BaseButton = styled.button`
-  padding: 9px 13px;
-  border: 1px solid #3b4138;
-  border-radius: 5px;
-  color: #e8e5dc;
-  background: transparent;
+  padding: ${theme.button.secondary.padding};
+  border: 1px solid ${theme.button.secondary.border};
+  border-radius: ${theme.radius.control};
+  color: ${theme.button.secondary.text};
+  background: ${theme.button.secondary.background};
   cursor: pointer;
+  font-size: ${theme.fontSize.button};
 
   &:hover {
-    border-color: #b9c27e;
+    border-color: ${theme.color.borderHover};
   }
   &:disabled {
     cursor: not-allowed;
@@ -29,8 +31,8 @@ const BaseButton = styled.button`
 `;
 
 const Primary = styled(BaseButton)`
-  color: #10120e;
-  border-color: #d6e68e;
-  background: #d6e68e;
+  color: ${theme.button.primary.text};
+  border-color: ${theme.button.primary.border};
+  background: ${theme.button.primary.background};
   font-weight: 700;
 `;

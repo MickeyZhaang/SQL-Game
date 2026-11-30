@@ -1,8 +1,6 @@
 import type { Objective, QueryStatus } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "../ui/Eyebrow";
-import { Body, HeadingTwo, Inline } from "../ui/Structure";
-import { StatusToken } from "../ui/StatusToken";
+import { Body, Eyebrow, HeadingTwo, Inline, StatusToken, theme } from "../ui";
 
 type InvestigationBriefProps = {
   queryStatus: QueryStatus;
@@ -28,15 +26,15 @@ export function InvestigationBrief({
 const CaseFile = styled.section`
   max-width: 1440px;
   margin: 0 auto 18px;
-  padding: 20px;
-  border: 1px solid #31372e;
-  border-left: 3px solid #d6e68e;
-  background: #191c17;
+  padding: ${theme.space[20]};
+  border: 1px solid ${theme.color.border};
+  border-left: 3px solid ${theme.color.accent};
+  background: ${theme.color.surfaceRaised};
 `;
 
 const BriefHeading = styled(Inline)`
   justify-content: space-between;
-  gap: 16px;
+  gap: ${theme.space[16]};
 `;
 
 const BriefTitle = styled(HeadingTwo)`
@@ -46,6 +44,6 @@ const BriefTitle = styled(HeadingTwo)`
 const BriefCopy = styled(Body)`
   max-width: 680px;
   margin-top: 8px;
-  color: #c3c6bd;
+  color: ${theme.color.textSecondary};
   line-height: 1.5;
 `;

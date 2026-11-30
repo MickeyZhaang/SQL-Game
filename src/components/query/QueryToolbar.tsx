@@ -1,7 +1,5 @@
 import styled from "styled-components";
-import { Button, PrimaryButton } from "../ui/Button";
-import { Shortcut } from "../ui/Shortcut";
-import { Inline } from "../ui/Structure";
+import { Button, Inline, PrimaryButton, Shortcut, theme } from "../ui";
 export function QueryToolbar({
   isComplete,
   revealedQuery,
@@ -38,24 +36,22 @@ export function QueryToolbar({
 }
 const EditorHeading = styled(Inline)`
   justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid #31372e;
+  padding: ${theme.space[14]} ${theme.space[18]};
+  border-bottom: 1px solid ${theme.color.border};
 `;
 
 const EditorActions = styled(Inline)`
-  gap: 8px;
+  gap: ${theme.space[8]};
   margin-left: auto;
   flex-wrap: wrap;
   justify-content: flex-end;
 `;
 
 const ToolbarButton = styled(Button)`
-  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 `;
 
 const ToolbarPrimaryButton = styled(PrimaryButton)`
-  font-size: 0.72rem;
   letter-spacing: 0.08em;
 `;

@@ -3,19 +3,20 @@ import styled from "styled-components";
 import { AnswerSpecification } from "./AnswerSpecification";
 import { DataModel } from "./DataModel";
 import type { World } from "../../game/types";
-import { Button } from "../ui/Button";
-import { Eyebrow } from "../ui/Eyebrow";
-import { Modal } from "../ui/Modal";
 import {
   Body,
+  Button,
   Code,
   DataList,
   DataTerm,
   DataValue,
   HeadingThree,
   HeadingTwo,
+  Eyebrow,
+  Modal,
   Stack,
-} from "../ui/Structure";
+  theme,
+} from "../ui";
 
 type DebriefModalProps = {
   isComplete: boolean;
@@ -83,42 +84,42 @@ function Detail({ children, label }: { children: ReactNode; label: string }) {
 }
 
 const Dialog = styled(Stack)`
-  gap: 24px;
-  padding: 26px;
+  gap: ${theme.space[24]};
+  padding: ${theme.space[26]};
 `;
 
 const ModalTitle = styled(HeadingTwo)``;
 const ContentSection = styled(Stack)`
-  gap: 14px;
+  gap: ${theme.space[14]};
 `;
 const SectionTitle = styled(HeadingThree)``;
 const StoryCopy = styled(Body)`
-  color: #b5baaf;
+  color: ${theme.color.textSecondary};
   line-height: 1.55;
 `;
 const Details = styled(DataList)`
   display: grid;
-  gap: 14px;
+  gap: ${theme.space[14]};
 `;
 const DetailRow = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: ${theme.space[12]};
 `;
 const DetailName = styled(DataTerm)`
-  color: #8f9689;
-  font-size: 0.75rem;
+  color: ${theme.color.textFaint};
+  font-size: ${theme.fontSize.small};
 `;
 const DetailValue = styled(DataValue)`
-  color: #e8e5dc;
-  font-size: 0.82rem;
+  color: ${theme.color.text};
+  font-size: ${theme.fontSize.value};
   text-align: right;
 `;
 const DialogHeading = styled(Stack)`
-  gap: 9px;
+  gap: ${theme.space[9]};
 `;
 
 const StorySection = styled(Stack)`
-  gap: 7px;
+  gap: ${theme.space[7]};
 `;

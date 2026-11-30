@@ -1,5 +1,6 @@
 import type { ChangeEvent, KeyboardEvent } from "react";
 import styled from "styled-components";
+import { theme } from "./theme";
 
 type SqlEditorProps = {
   disabled: boolean;
@@ -48,12 +49,12 @@ const Input = styled.textarea`
   width: 100%;
   height: 100%;
   resize: vertical;
-  padding: 22px;
+  padding: ${theme.space[22]};
   border: 0;
   outline: 0;
-  color: #e6eadf;
-  background: #111310;
+  color: ${theme.color.textCode};
+  background: ${theme.color.canvas};
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.93rem;
+  font-size: ${theme.fontSize.editor};
   line-height: 1.65;
 `;

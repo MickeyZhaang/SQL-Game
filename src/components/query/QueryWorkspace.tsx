@@ -3,10 +3,7 @@ import { GenerationLabel as StageLabel } from "../generation/GenerationLabel";
 import type { QueryResult } from "../../game/types";
 import styled from "styled-components";
 import { QueryToolbar } from "./QueryToolbar";
-import { Eyebrow } from "../ui/Eyebrow";
-import { ProgressBar } from "../ui/ProgressBar";
-import { SqlEditor } from "../ui/SqlEditor";
-import { Body, Inline } from "../ui/Structure";
+import { Body, Eyebrow, Inline, ProgressBar, SqlEditor, theme } from "../ui";
 import { QueryResults } from "./QueryResults";
 
 type QueryWorkspaceProps = {
@@ -92,14 +89,14 @@ const SolutionOverlay = styled.div`
   position: absolute;
   inset: 0;
   overflow: auto;
-  padding: 20px 22px;
-  color: #e6eadf;
-  background: #111310;
+  padding: ${theme.space[20]} ${theme.space[22]};
+  color: ${theme.color.textCode};
+  background: ${theme.color.canvas};
 `;
 
 const SolutionCode = styled.pre`
   margin: 22px 0 0;
-  color: #d6e68e;
+  color: ${theme.color.accent};
   white-space: pre-wrap;
   font:
     0.93rem/1.65 ui-monospace,
@@ -107,10 +104,10 @@ const SolutionCode = styled.pre`
 `;
 
 const ErrorMessage = styled(Body)`
-  padding: 20px;
-  color: #f3a39b;
-  border-top: 1px solid #533430;
-  background: #211715;
+  padding: ${theme.space[20]};
+  color: ${theme.color.danger};
+  border-top: 1px solid ${theme.color.dangerBorder};
+  background: ${theme.color.dangerSurface};
 `;
 
 const EditorGeneration = styled.section`
@@ -119,16 +116,16 @@ const EditorGeneration = styled.section`
   right: 0;
   bottom: 0;
   left: 0;
-  border-top: 1px solid #31372e;
-  background: #191c17;
+  border-top: 1px solid ${theme.color.border};
+  background: ${theme.color.surfaceRaised};
 `;
 
 const GenerationHeading = styled(Inline)`
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: ${theme.space[8]} ${theme.space[12]};
 `;
 
 const GenerationLabel = styled(Body)`
-  color: #969d90;
-  font-size: 0.75rem;
+  color: ${theme.color.textSubtle};
+  font-size: ${theme.fontSize.small};
 `;

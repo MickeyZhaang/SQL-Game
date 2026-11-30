@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { theme } from "./theme";
 
 import type { QueryStatus } from "../../game/types";
 
@@ -24,29 +25,29 @@ export function StatusToken({ status }: StatusTokenProps) {
 const Token = styled.span<{ $status: QueryStatus }>`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 9px;
+  gap: ${theme.space[7]};
+  padding: ${theme.space[6]} ${theme.space[9]};
   color: ${({ $status }) =>
     $status === "success"
-      ? "#d6e68e"
+      ? theme.color.accent
       : $status === "try-again"
-        ? "#f3a39b"
-        : "#b8beb1"};
+        ? theme.color.danger
+        : theme.color.statusNeutral};
   border: 1px solid
     ${({ $status }) =>
       $status === "success"
-        ? "#596334"
+        ? theme.color.accentMuted
         : $status === "try-again"
-          ? "#64413c"
-          : "#41473d"};
-  border-radius: 999px;
+          ? theme.color.statusDangerBorder
+          : theme.color.statusNeutralBorder};
+  border-radius: ${theme.radius.pill};
   background: ${({ $status }) =>
     $status === "success"
-      ? "#202619"
+      ? theme.color.statusSuccessSurface
       : $status === "try-again"
-        ? "#281b19"
-        : "#1b1e1a"};
-  font-size: 0.72rem;
+        ? theme.color.statusDangerSurface
+        : theme.color.statusNeutralSurface};
+  font-size: ${theme.fontSize.compact};
   font-weight: 700;
   letter-spacing: 0.025em;
 `;

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import styled from "styled-components";
 import type { QueryResult } from "../../game/types";
-import { Button } from "../ui/Button";
-import { Eyebrow } from "../ui/Eyebrow";
 import {
   Body,
+  Button,
+  Eyebrow,
   Inline,
   Table,
   TableBody,
@@ -12,7 +12,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../ui/Structure";
+  theme,
+} from "../ui";
 export function QueryResults({ result }: { result: QueryResult | null }) {
   return (
     <ResultsPanelContainer>
@@ -83,23 +84,23 @@ const ResultsPanelContainer = styled.section`
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border-top: 1px solid #31372e;
-  background: #151714;
+  border-top: 1px solid ${theme.color.border};
+  background: ${theme.color.surface};
 `;
 const ResultsHeading = styled(Inline)`
   justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid #31372e;
+  padding: ${theme.space[14]} ${theme.space[18]};
+  border-bottom: 1px solid ${theme.color.border};
 `;
 const ResultStatus = styled.span`
-  color: #d6e68e;
-  font-size: 0.8rem;
+  color: ${theme.color.accent};
+  font-size: ${theme.fontSize.body};
   font-weight: 700;
 `;
 const EmptyMessage = styled(Body)`
-  padding: 20px;
-  color: #7f8779;
-  font-size: 0.72rem;
+  padding: ${theme.space[20]};
+  color: ${theme.color.textDim};
+  font-size: ${theme.fontSize.compact};
   font-weight: 400;
   letter-spacing: 0.08em;
 `;
@@ -109,10 +110,10 @@ const TableScroll = styled.div`
 `;
 const ResultExpansion = styled(Inline)`
   justify-content: space-between;
-  padding: 9px 12px;
-  color: #969d90;
-  border-top: 1px solid #292d27;
-  font-size: 0.75rem;
+  padding: ${theme.space[9]} ${theme.space[12]};
+  color: ${theme.color.textSubtle};
+  border-top: 1px solid ${theme.color.borderTable};
+  font-size: ${theme.fontSize.small};
 `;
 const ResultTableElement = styled(Table)`
   width: 100%;
@@ -122,16 +123,16 @@ const ResultTableElement = styled(Table)`
   text-align: left;
 `;
 const ResultTableHeader = styled(TableHeader)`
-  padding: 11px 16px;
-  color: #aeb5a6;
-  border-bottom: 1px solid #292d27;
-  background: #1b1e1a;
+  padding: ${theme.space[11]} ${theme.space[16]};
+  color: ${theme.color.textMuted};
+  border-bottom: 1px solid ${theme.color.borderTable};
+  background: ${theme.color.surfaceTable};
   font-weight: 500;
   white-space: nowrap;
 `;
 const ResultTableCell = styled(TableCell)`
-  padding: 11px 16px;
-  color: #d7dbd2;
-  border-bottom: 1px solid #292d27;
+  padding: ${theme.space[11]} ${theme.space[16]};
+  color: ${theme.color.textStrong};
+  border-bottom: 1px solid ${theme.color.borderTable};
   white-space: nowrap;
 `;

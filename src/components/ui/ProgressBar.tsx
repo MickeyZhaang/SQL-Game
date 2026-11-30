@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { theme } from "./theme";
 
 type ProgressBarProps = {
   value: number;
@@ -19,14 +20,14 @@ const Track = styled.div<{ $variant: "centered" | "edge" }>`
   height: ${({ $variant }) => ($variant === "edge" ? "3px" : "4px")};
   margin: ${({ $variant }) => ($variant === "edge" ? "0" : "14px auto")};
   overflow: hidden;
-  background: #2d322b;
+  background: ${theme.color.borderStrong};
 `;
 
 const Fill = styled.span<{ $value: number }>`
   display: block;
   width: 100%;
   height: 100%;
-  background: #d6e68e;
+  background: ${theme.color.accent};
   transform: scaleX(
     ${({ $value }) => Math.max(0, Math.min(100, $value)) / 100}
   );

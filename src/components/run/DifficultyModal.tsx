@@ -1,9 +1,6 @@
 import styled from "styled-components";
 import type { Difficulty } from "../../game/types";
-import { Button } from "../ui/Button";
-import { Eyebrow } from "../ui/Eyebrow";
-import { Modal } from "../ui/Modal";
-import { Body, HeadingTwo, Stack } from "../ui/Structure";
+import { Body, Button, Eyebrow, HeadingTwo, Modal, Stack, theme } from "../ui";
 
 const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
   { id: "easy", label: "Easy", detail: "Selects and basic joins" },
@@ -40,35 +37,35 @@ export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
 }
 
 const Dialog = styled(Stack)`
-  gap: 22px;
-  padding: 26px;
+  gap: ${theme.space[22]};
+  padding: ${theme.space[26]};
 `;
 const ModalTitle = styled(HeadingTwo)``;
 const ModalCopy = styled(Body)`
-  color: #9da594;
+  color: ${theme.color.textSubtle};
 `;
 const Options = styled(Stack)`
-  gap: 8px;
+  gap: ${theme.space[8]};
 `;
 const OptionButton = styled(Button)`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 15px;
+  padding: ${theme.space[15]};
   text-align: left;
 
   @media (max-width: 720px) {
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+    gap: ${theme.space[5]};
   }
 `;
 const OptionLabel = styled.strong``;
 const OptionDetail = styled.span`
-  color: #9da594;
-  font-size: 0.8rem;
+  color: ${theme.color.textSubtle};
+  font-size: ${theme.fontSize.body};
 `;
 
 const DialogHeading = styled(Stack)`
-  gap: 9px;
+  gap: ${theme.space[9]};
 `;
