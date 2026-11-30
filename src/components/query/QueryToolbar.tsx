@@ -1,9 +1,9 @@
 import styled from "styled-components";
-import type { QueryStatus } from "../game/types";
-import { Button, PrimaryButton } from "./ui/Button";
-import { Shortcut } from "./ui/Shortcut";
-import { StatusToken } from "./ui/StatusToken";
-import { Inline } from "./ui/Structure";
+import type { QueryStatus } from "../../game/types";
+import { Button, PrimaryButton } from "../ui/Button";
+import { Shortcut } from "../ui/Shortcut";
+import { StatusToken } from "../ui/StatusToken";
+import { Inline } from "../ui/Structure";
 export function QueryToolbar({
   queryStatus,
   isComplete,

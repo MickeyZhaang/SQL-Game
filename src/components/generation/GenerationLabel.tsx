@@ -1,4 +1,4 @@
-import type { GenerationStage } from "../game/types";
+import type { GenerationStage } from "../../game/types";
 const labels: Record<GenerationStage, string> = {
   selecting: "Selecting a case file",
   opening: "Opening the SQLite workspace",

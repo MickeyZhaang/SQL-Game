@@ -1,10 +1,10 @@
 import { useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 import { DebriefModal } from "./components/debrief/DebriefModal";
-import { LoadingScreen } from "./components/LoadingScreen";
+import { LoadingScreen } from "./components/generation/LoadingScreen";
 import { InvestigationBrief } from "./components/investigation/InvestigationBrief";
 import { SchemaExplorer } from "./components/investigation/SchemaExplorer";
-import { QueryWorkspace } from "./components/QueryWorkspace";
+import { QueryWorkspace } from "./components/query/QueryWorkspace";
 import { DifficultyModal } from "./components/run/DifficultyModal";
 import { RunHeader } from "./components/run/RunHeader";
 import { useGameSession } from "./hooks/useGameSession";

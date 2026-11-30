@@ -1,10 +1,10 @@
-import type { GenerationProgress } from "../game/types";
+import type { GenerationProgress } from "../../game/types";
 import { GenerationLabel as StageLabel } from "./GenerationLabel";
-import type { Difficulty } from "../game/types";
+import type { Difficulty } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "./ui/Eyebrow";
-import { ProgressBar } from "./ui/ProgressBar";
-import { Body, Code, HeadingOne } from "./ui/Structure";
+import { Eyebrow } from "../ui/Eyebrow";
+import { ProgressBar } from "../ui/ProgressBar";
+import { Body, Code, HeadingOne } from "../ui/Structure";
 
 type LoadingScreenProps = {
   mode: Difficulty;

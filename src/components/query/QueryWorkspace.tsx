@@ -1,12 +1,12 @@
-import type { GenerationProgress } from "../game/types";
-import { GenerationLabel as StageLabel } from "./GenerationLabel";
-import type { QueryResult, QueryStatus } from "../game/types";
+import type { GenerationProgress } from "../../game/types";
+import { GenerationLabel as StageLabel } from "../generation/GenerationLabel";
+import type { QueryResult, QueryStatus } from "../../game/types";
 import styled from "styled-components";
 import { QueryToolbar } from "./QueryToolbar";
-import { Eyebrow } from "./ui/Eyebrow";
-import { ProgressBar } from "./ui/ProgressBar";
-import { SqlEditor } from "./ui/SqlEditor";
-import { Body, Inline } from "./ui/Structure";
+import { Eyebrow } from "../ui/Eyebrow";
+import { ProgressBar } from "../ui/ProgressBar";
+import { SqlEditor } from "../ui/SqlEditor";
+import { Body, Inline } from "../ui/Structure";
 import { QueryResults } from "./QueryResults";
 
 type QueryWorkspaceProps = {

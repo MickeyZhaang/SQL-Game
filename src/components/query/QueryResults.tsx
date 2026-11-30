@@ -1,8 +1,8 @@
 import { useState } from "react";
 import styled from "styled-components";
-import type { QueryResult } from "../game/types";
-import { Button } from "./ui/Button";
-import { Eyebrow } from "./ui/Eyebrow";
+import type { QueryResult } from "../../game/types";
+import { Button } from "../ui/Button";
+import { Eyebrow } from "../ui/Eyebrow";
 import {
   Body,
   Inline,
@@ -12,7 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "./ui/Structure";
+} from "../ui/Structure";
 export function QueryResults({ result }: { result: QueryResult | null }) {
   return (
     <ResultsPanelContainer>
