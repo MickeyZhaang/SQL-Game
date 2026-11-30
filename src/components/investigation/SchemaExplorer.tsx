@@ -1,7 +1,7 @@
-import type { TableDefinition } from "../game/types";
+import type { TableDefinition } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "./ui/Eyebrow";
-import { Body, HeadingThree, Inline, UnorderedList } from "./ui/Structure";
+import { Eyebrow } from "../ui/Eyebrow";
+import { Body, HeadingThree, Inline, UnorderedList } from "../ui/Structure";
 
 type SchemaExplorerProps = {
   isComplete: boolean;

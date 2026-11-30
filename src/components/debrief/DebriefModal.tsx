@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import styled from "styled-components";
 import { AnswerSpecification } from "./AnswerSpecification";
 import { DataModel } from "./DataModel";
-import type { World } from "../game/types";
-import { Button } from "./ui/Button";
-import { Eyebrow } from "./ui/Eyebrow";
-import { Modal } from "./ui/Modal";
+import type { World } from "../../game/types";
+import { Button } from "../ui/Button";
+import { Eyebrow } from "../ui/Eyebrow";
+import { Modal } from "../ui/Modal";
 import {
   Body,
   Code,
@@ -15,7 +15,7 @@ import {
   HeadingThree,
   HeadingTwo,
   Stack,
-} from "./ui/Structure";
+} from "../ui/Structure";
 
 type DebriefModalProps = {
   isComplete: boolean;

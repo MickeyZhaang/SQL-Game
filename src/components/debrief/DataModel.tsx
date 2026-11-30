@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import type { World } from "../game/types";
-import { Code, Stack, UnorderedList } from "./ui/Structure";
+import type { World } from "../../game/types";
+import { Code, Stack, UnorderedList } from "../ui/Structure";
 export function DataModel({
   tables,
   relationships,

@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import { Button, PrimaryButton } from "./ui/Button";
-import { Inline } from "./ui/Structure";
+import { Button, PrimaryButton } from "../ui/Button";
+import { Inline } from "../ui/Structure";
 
 type RunHeaderProps = {
   onOpenDebrief: () => void;

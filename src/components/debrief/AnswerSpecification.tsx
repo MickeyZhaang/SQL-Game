@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import type { AnswerSpecification as AnswerSpecificationValue } from "../game/types";
-import { Body, Stack } from "./ui/Structure";
+import type { AnswerSpecification as AnswerSpecificationValue } from "../../game/types";
+import { Body, Stack } from "../ui/Structure";
 
 type AnswerSpecificationProps = {
   specification: AnswerSpecificationValue;

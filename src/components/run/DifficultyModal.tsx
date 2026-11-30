@@ -1,9 +1,9 @@
 import styled from "styled-components";
-import type { Difficulty } from "../game/types";
-import { Button } from "./ui/Button";
-import { Eyebrow } from "./ui/Eyebrow";
-import { Modal } from "./ui/Modal";
-import { Body, HeadingTwo, Stack } from "./ui/Structure";
+import type { Difficulty } from "../../game/types";
+import { Button } from "../ui/Button";
+import { Eyebrow } from "../ui/Eyebrow";
+import { Modal } from "../ui/Modal";
+import { Body, HeadingTwo, Stack } from "../ui/Structure";
 
 const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
   { id: "easy", label: "Easy", detail: "Selects and basic joins" },

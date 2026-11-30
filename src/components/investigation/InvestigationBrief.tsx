@@ -1,7 +1,7 @@
-import type { Objective } from "../game/types";
+import type { Objective } from "../../game/types";
 import styled from "styled-components";
-import { Eyebrow } from "./ui/Eyebrow";
-import { Body, HeadingTwo } from "./ui/Structure";
+import { Eyebrow } from "../ui/Eyebrow";
+import { Body, HeadingTwo } from "../ui/Structure";
 
 type InvestigationBriefProps = {
   isComplete: boolean;
