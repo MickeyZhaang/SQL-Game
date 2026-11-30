@@ -54,7 +54,7 @@ const OptionButton = styled(Button)`
   padding: ${theme.space[15]};
   text-align: left;
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     flex-direction: column;
     align-items: flex-start;
     gap: ${theme.space[5]};

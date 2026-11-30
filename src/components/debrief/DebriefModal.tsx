@@ -94,7 +94,7 @@ const ContentSection = styled(Stack)`
 `;
 const SectionTitle = styled(HeadingThree)``;
 const StoryCopy = styled(Body)`
-  color: ${theme.color.textSecondary};
+  color: ${theme.color.textStory};
   line-height: 1.55;
 `;
 const Details = styled(DataList)`

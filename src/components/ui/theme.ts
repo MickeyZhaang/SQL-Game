@@ -9,8 +9,11 @@ const color = {
   textCode: "#e6eadf",
   textStrong: "#d7dbd2",
   textSecondary: "#c3c6bd",
+  textStory: "#b5baaf",
+  textSchemaColumn: "#c2c6bc",
   textMuted: "#aeb5a6",
   textSubtle: "#9da594",
+  textLowContrast: "#969d90",
   textFaint: "#8f9689",
   textDim: "#7f8779",
   accent: "#d6e68e",
@@ -22,6 +25,8 @@ const color = {
   borderStrong: "#3b4138",
   borderModal: "#4a5141",
   borderHover: "#b9c27e",
+  progressTrack: "#2d322b",
+  treeConnector: "#596052",
   danger: "#f3a39b",
   dangerSurface: "#211715",
   dangerBorder: "#533430",
@@ -33,8 +38,20 @@ const color = {
   statusSuccessSurface: "#202619",
 };
 
+const fontFamily = {
+  sans: "Inter, ui-sans-serif, system-ui, sans-serif",
+  mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
+};
+
 export const theme = {
   color,
+  breakpoint: {
+    mobile: "720px",
+  },
+  layout: {
+    contentMaxWidth: "1440px",
+  },
+  fontFamily,
   fontSize: {
     eyebrow: "0.68rem",
     button: "0.6rem",
@@ -47,6 +64,7 @@ export const theme = {
     small: "0.75rem",
     detail: "0.78rem",
     body: "0.8rem",
+    controls: "0.85rem",
     value: "0.82rem",
     editor: "0.93rem",
   },
@@ -76,16 +94,108 @@ export const theme = {
     pill: "999px",
   },
   button: {
+    base: {
+      padding: "9px 13px",
+      radius: "5px",
+      fontSize: "0.6rem",
+      hoverBorder: color.borderHover,
+      disabledOpacity: 0.5,
+    },
     secondary: {
       padding: "9px 13px",
+      radius: "5px",
+      fontSize: "0.6rem",
       border: color.borderStrong,
       text: color.text,
       background: "transparent",
     },
     primary: {
+      padding: "9px 13px",
+      radius: "5px",
+      fontSize: "0.6rem",
       text: "#10120e",
       border: color.accent,
       background: color.accent,
+      fontWeight: 700,
+    },
+    toolbar: {
+      fontWeight: 700,
+      letterSpacing: "0.08em",
+    },
+  },
+  modal: {
+    backdrop: {
+      zIndex: 10,
+      padding: "20px",
+      background: "rgba(4, 5, 4, 0.72)",
+    },
+    dialog: {
+      standardWidth: "620px",
+      wideWidth: "760px",
+      viewportInset: "40px",
+      border: color.borderModal,
+      background: color.surfaceRaised,
+      shadow: "0 24px 80px rgba(0, 0, 0, 0.45)",
+    },
+    content: {
+      padding: "26px",
+    },
+    heading: {
+      gap: "9px",
+    },
+  },
+  statusToken: {
+    gap: "7px",
+    padding: "6px 9px",
+    radius: "999px",
+    fontSize: "0.72rem",
+    fontWeight: 700,
+    letterSpacing: "0.025em",
+    indicatorSize: "6px",
+    tone: {
+      neutral: {
+        text: color.statusNeutral,
+        border: color.statusNeutralBorder,
+        background: color.statusNeutralSurface,
+      },
+      success: {
+        text: color.accent,
+        border: color.accentMuted,
+        background: color.statusSuccessSurface,
+      },
+      danger: {
+        text: color.danger,
+        border: color.statusDangerBorder,
+        background: color.statusDangerSurface,
+      },
+    },
+  },
+  progressBar: {
+    track: color.progressTrack,
+    fill: color.accent,
+    transition: "transform 140ms linear",
+    centered: {
+      width: "min(420px, 100%)",
+      height: "4px",
+      margin: "14px auto",
+    },
+    edge: {
+      width: "100%",
+      height: "3px",
+      margin: "0",
+    },
+  },
+  editor: {
+    padding: "22px",
+    text: color.textCode,
+    background: color.canvas,
+    fontFamily: fontFamily.mono,
+    fontSize: "0.93rem",
+    lineHeight: 1.65,
+  },
+  typography: {
+    code: {
+      fontFamily: fontFamily.mono,
     },
   },
 } as const;

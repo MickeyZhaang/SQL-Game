@@ -39,7 +39,7 @@ const Schema = styled.aside`
   border-right: 1px solid ${theme.color.border};
   background: ${theme.color.surfaceSidebar};
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: ${theme.space[8]};
@@ -51,7 +51,7 @@ const Schema = styled.aside`
 const SchemaHeading = styled(Inline)`
   justify-content: space-between;
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     grid-column: 1 / -1;
   }
 `;
@@ -62,7 +62,7 @@ const TableCard = styled.section`
   border: 1px solid ${theme.color.borderSubtle};
   background: ${theme.color.surfaceCard};
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     margin: 0;
   }
 `;
@@ -81,7 +81,7 @@ const ColumnList = styled(UnorderedList)`
 
 const ColumnItem = styled.li`
   padding: 4px 0;
-  color: ${theme.color.textSecondary};
+  color: ${theme.color.textSchemaColumn};
   font:
     0.75rem ui-monospace,
     monospace;

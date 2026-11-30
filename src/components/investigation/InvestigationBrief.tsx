@@ -24,7 +24,7 @@ export function InvestigationBrief({
 }
 
 const CaseFile = styled.section`
-  max-width: 1440px;
+  max-width: ${theme.layout.contentMaxWidth};
   margin: 0 auto 18px;
   padding: ${theme.space[20]};
   border: 1px solid ${theme.color.border};

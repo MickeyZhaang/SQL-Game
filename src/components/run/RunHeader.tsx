@@ -22,10 +22,10 @@ const Header = styled.header`
   align-items: flex-start;
   justify-content: flex-end;
   gap: ${theme.space[24]};
-  max-width: 1440px;
+  max-width: ${theme.layout.contentMaxWidth};
   margin: 0 auto 28px;
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     justify-content: flex-start;
   }
 `;
@@ -35,9 +35,9 @@ const Controls = styled(Inline)`
   flex-wrap: wrap;
   justify-content: flex-end;
   color: ${theme.color.textSubtle};
-  font-size: ${theme.fontSize.body};
+  font-size: ${theme.fontSize.controls};
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     justify-content: flex-start;
   }
 `;

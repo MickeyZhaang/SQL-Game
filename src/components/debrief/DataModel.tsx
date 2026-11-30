@@ -74,7 +74,7 @@ const ColumnEntry = styled.li`
   font-size: ${theme.fontSize.compact};
 
   &::before {
-    color: ${theme.color.textDim};
+    color: ${theme.color.treeConnector};
     content: "─";
   }
 `;

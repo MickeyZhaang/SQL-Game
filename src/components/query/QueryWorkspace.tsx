@@ -80,7 +80,7 @@ const EditorSurface = styled.div`
   flex: 0 0 270px;
   min-height: 0;
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     flex-basis: 250px;
   }
 `;
@@ -126,6 +126,6 @@ const GenerationHeading = styled(Inline)`
 `;
 
 const GenerationLabel = styled(Body)`
-  color: ${theme.color.textSubtle};
+  color: ${theme.color.textLowContrast};
   font-size: ${theme.fontSize.small};
 `;

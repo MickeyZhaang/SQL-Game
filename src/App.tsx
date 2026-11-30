@@ -88,7 +88,7 @@ const GlobalStyle = createGlobalStyle`
   :root {
     color: ${theme.color.text};
     background: ${theme.color.canvas};
-    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-family: ${theme.fontFamily.sans};
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -103,7 +103,7 @@ const GameShell = styled.main`
   color: ${theme.color.text};
   background: ${theme.color.canvas};
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     padding: 18px;
   }
 `;
@@ -112,11 +112,11 @@ const Workspace = styled.section`
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr);
   min-height: 600px;
-  max-width: 1440px;
+  max-width: ${theme.layout.contentMaxWidth};
   margin: 0 auto;
   border: 1px solid ${theme.color.border};
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoint.mobile}) {
     grid-template-columns: 1fr;
   }
 `;

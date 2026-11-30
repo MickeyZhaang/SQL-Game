@@ -111,7 +111,7 @@ const TableScroll = styled.div`
 const ResultExpansion = styled(Inline)`
   justify-content: space-between;
   padding: ${theme.space[9]} ${theme.space[12]};
-  color: ${theme.color.textSubtle};
+  color: ${theme.color.textLowContrast};
   border-top: 1px solid ${theme.color.borderTable};
   font-size: ${theme.fontSize.small};
 `;
