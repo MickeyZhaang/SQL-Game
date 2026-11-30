@@ -677,7 +677,7 @@ function columnLabel(table: TableSpec, name: string) {
 }
 
 function measureLabel(reference: ColumnReference) {
-  return `${reference.column.label}${reference.column.name.endsWith("_cents") ? " (in cents)" : ""}`;
+  return reference.column.label;
 }
 
 function hasSingleTargetPerSource(

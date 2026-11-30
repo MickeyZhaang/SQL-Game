@@ -189,7 +189,7 @@ function operationalDomain({
         rowRange: [110, 180],
         displayColumn: "id",
         columns: [
-          measure("amount_cents", `${recordSingular} amount`, 1000, 180000),
+          measure("cost", "cost", 10, 1800),
           category("status", `${recordSingular} status`, [completed, flagged]),
         ],
       },
@@ -233,7 +233,7 @@ export const domains: readonly DomainSpec[] = [
         rowRange: [130, 210],
         displayColumn: "id",
         columns: [
-          measure("amount_cents", "invoice amount", 8000, 198000),
+          measure("cost", "cost", 80, 1980),
           date("issued_on", "invoice date"),
         ],
       },
@@ -290,7 +290,7 @@ export const domains: readonly DomainSpec[] = [
         rowRange: [145, 220],
         displayColumn: "id",
         columns: [
-          measure("cost_cents", "shipment cost", 9000, 239000),
+          measure("cost", "cost", 90, 2390),
           category("status", "shipment status", ["delivered", "delayed"]),
           date("dispatched_on", "dispatch date"),
         ],
@@ -346,7 +346,7 @@ export const domains: readonly DomainSpec[] = [
         rowRange: [150, 230],
         displayColumn: "id",
         columns: [
-          measure("amount_cents", "order amount", 1200, 151200),
+          measure("cost", "cost", 12, 1512),
           date("ordered_on", "order date"),
         ],
       },
@@ -471,7 +471,7 @@ export const domains: readonly DomainSpec[] = [
         rowRange: [145, 220],
         displayColumn: "id",
         columns: [
-          measure("price_cents", "ticket price", 1500, 19500),
+          measure("cost", "cost", 15, 195),
           category("status", "ticket status", ["sold", "refunded"]),
         ],
       },

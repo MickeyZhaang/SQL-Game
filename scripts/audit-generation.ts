@@ -88,14 +88,15 @@ for (const mode of modes) {
         throw new Error(
           `${mode}:${seed}:${candidate.objective.family} omitted required ordering.`,
         );
+      const answerText = candidate.objective.answer.columns.join(" ");
       if (
-        candidate.solution.includes("_cents") &&
-        !candidate.objective.answer.columns.some((column) =>
-          column.includes("in cents"),
+        candidate.solution.includes("_cents") ||
+        /\b(?:amount|price)\b|in cents/i.test(
+          `${candidate.objective.prompt} ${answerText}`,
         )
       )
         throw new Error(
-          `${mode}:${seed}:${candidate.objective.family} omitted monetary units.`,
+          `${mode}:${seed}:${candidate.objective.family} retained legacy cost language.`,
         );
       if (aggregateFamilies.has(candidate.objective.family)) {
         const path = tablePath(candidate.solution);
