@@ -11,9 +11,11 @@ import {
   DataTerm,
   DataValue,
   HeadingThree,
-  HeadingTwo,
   Eyebrow,
   Modal,
+  ModalContent,
+  ModalHeading,
+  ModalTitle,
   Stack,
   theme,
 } from "../ui";
@@ -32,10 +34,10 @@ export function DebriefModal({
   return (
     <Modal labelledBy="debrief-title" onClose={onClose} size="wide">
       <Dialog>
-        <DialogHeading>
+        <ModalHeading>
           <Eyebrow>RUN DEBRIEF</Eyebrow>
           <ModalTitle id="debrief-title">{world.caseName}</ModalTitle>
-        </DialogHeading>
+        </ModalHeading>
         <ContentSection>
           <SectionTitle>Run details</SectionTitle>
           <Details>
@@ -83,12 +85,10 @@ function Detail({ children, label }: { children: ReactNode; label: string }) {
   );
 }
 
-const Dialog = styled(Stack)`
+const Dialog = styled(ModalContent)`
   gap: ${theme.space[24]};
-  padding: ${theme.space[26]};
 `;
 
-const ModalTitle = styled(HeadingTwo)``;
 const ContentSection = styled(Stack)`
   gap: ${theme.space[14]};
 `;
@@ -116,10 +116,6 @@ const DetailValue = styled(DataValue)`
   font-size: ${theme.fontSize.value};
   text-align: right;
 `;
-const DialogHeading = styled(Stack)`
-  gap: ${theme.space[9]};
-`;
-
 const StorySection = styled(Stack)`
   gap: ${theme.space[7]};
 `;

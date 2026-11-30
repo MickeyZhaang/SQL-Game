@@ -1,6 +1,16 @@
 import styled from "styled-components";
 import type { Difficulty } from "../../game/types";
-import { Body, Button, Eyebrow, HeadingTwo, Modal, Stack, theme } from "../ui";
+import {
+  Body,
+  Button,
+  Eyebrow,
+  Modal,
+  ModalContent,
+  ModalHeading,
+  ModalTitle,
+  Stack,
+  theme,
+} from "../ui";
 
 const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
   { id: "easy", label: "Easy", detail: "Selects and basic joins" },
@@ -17,11 +27,11 @@ export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
   return (
     <Modal labelledBy="difficulty-title" onClose={onCancel}>
       <Dialog>
-        <DialogHeading>
+        <ModalHeading>
           <Eyebrow>NEW INVESTIGATION</Eyebrow>
           <ModalTitle id="difficulty-title">Choose difficulty</ModalTitle>
           <ModalCopy>Every option starts a new seeded world.</ModalCopy>
-        </DialogHeading>
+        </ModalHeading>
         <Options>
           {modes.map((option) => (
             <OptionButton key={option.id} onClick={() => onSelect(option.id)}>
@@ -36,11 +46,9 @@ export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
   );
 }
 
-const Dialog = styled(Stack)`
+const Dialog = styled(ModalContent)`
   gap: ${theme.space[22]};
-  padding: ${theme.space[26]};
 `;
-const ModalTitle = styled(HeadingTwo)``;
 const ModalCopy = styled(Body)`
   color: ${theme.color.textSubtle};
 `;
@@ -64,8 +72,4 @@ const OptionLabel = styled.strong``;
 const OptionDetail = styled.span`
   color: ${theme.color.textSubtle};
   font-size: ${theme.fontSize.body};
-`;
-
-const DialogHeading = styled(Stack)`
-  gap: ${theme.space[9]};
 `;
