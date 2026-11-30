@@ -45,9 +45,12 @@ function App() {
         onOpenDebrief={() => setIsDebriefOpen(true)}
         onOpenNewRun={() => setIsDifficultyPickerOpen(true)}
       />
-      <InvestigationBrief objective={world.objective} />
+      <InvestigationBrief
+        queryStatus={queryStatus}
+        objective={world.objective}
+      />
       <Workspace>
-        <SchemaExplorer isComplete={isComplete} tables={world.tables} />
+        <SchemaExplorer tables={world.tables} />
         <QueryWorkspace
           error={error}
           generationProgress={isGeneratingNextRun ? progress : null}
@@ -56,7 +59,6 @@ function App() {
           onRevealToggle={toggleSolution}
           onRun={executeQuery}
           query={query}
-          queryStatus={queryStatus}
           revealedQuery={revealedQuery}
           result={result}
         />

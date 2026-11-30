@@ -4,20 +4,15 @@ import { Eyebrow } from "../ui/Eyebrow";
 import { Body, HeadingThree, Inline, UnorderedList } from "../ui/Structure";
 
 type SchemaExplorerProps = {
-  isComplete: boolean;
   tables: TableDefinition[];
 };
 
-export function SchemaExplorer({ isComplete, tables }: SchemaExplorerProps) {
+export function SchemaExplorer({ tables }: SchemaExplorerProps) {
   return (
     <Schema>
       <SchemaHeading>
         <Eyebrow>DATABASE</Eyebrow>
       </SchemaHeading>
-      <FindingCount>
-        <FindingLabel>INVESTIGATION</FindingLabel>
-        <FindingValue>{isComplete ? "CLOSED" : "OPEN"}</FindingValue>
-      </FindingCount>
       {tables.map((table) => (
         <TableCard key={table.name}>
           <TableName>{table.name}</TableName>
@@ -53,22 +48,6 @@ const SchemaHeading = styled(Inline)`
   @media (max-width: 720px) {
     grid-column: 1 / -1;
   }
-`;
-
-const FindingCount = styled(Inline)`
-  justify-content: space-between;
-  padding: 14px 3px 2px;
-  color: #9da594;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-`;
-
-const FindingLabel = styled.span``;
-
-const FindingValue = styled.strong`
-  color: #d6e68e;
-  font-family: ui-monospace, monospace;
 `;
 
 const TableCard = styled.section`

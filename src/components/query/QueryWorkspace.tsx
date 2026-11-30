@@ -1,6 +1,6 @@
 import type { GenerationProgress } from "../../game/types";
 import { GenerationLabel as StageLabel } from "../generation/GenerationLabel";
-import type { QueryResult, QueryStatus } from "../../game/types";
+import type { QueryResult } from "../../game/types";
 import styled from "styled-components";
 import { QueryToolbar } from "./QueryToolbar";
 import { Eyebrow } from "../ui/Eyebrow";
@@ -17,7 +17,6 @@ type QueryWorkspaceProps = {
   onRevealToggle: () => void;
   onRun: (action: "test" | "submit") => void;
   query: string;
-  queryStatus: QueryStatus;
   revealedQuery: string;
   result: QueryResult | null;
 };
@@ -30,14 +29,12 @@ export function QueryWorkspace({
   onRevealToggle,
   onRun,
   query,
-  queryStatus,
   revealedQuery,
   result,
 }: QueryWorkspaceProps) {
   return (
     <EditorPanel>
       <QueryToolbar
-        queryStatus={queryStatus}
         isComplete={isComplete}
         revealedQuery={revealedQuery}
         onRevealToggle={onRevealToggle}

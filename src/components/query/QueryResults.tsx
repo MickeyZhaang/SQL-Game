@@ -17,13 +17,13 @@ export function QueryResults({ result }: { result: QueryResult | null }) {
   return (
     <ResultsPanelContainer>
       <ResultsHeading>
-        <Eyebrow>{result?.submitted ? "SUBMISSION" : "TEST OUTPUT"}</Eyebrow>
+        <Eyebrow>{result?.submitted ? "SUBMISSION" : "OUTPUT"}</Eyebrow>
         {result?.solved && <ResultStatus>Finding confirmed</ResultStatus>}
       </ResultsHeading>
       {result ? (
         <ResultTable result={result} />
       ) : (
-        <EmptyMessage>NO OUTPUT</EmptyMessage>
+        <EmptyMessage>NO OUTPUT YET</EmptyMessage>
       )}
     </ResultsPanelContainer>
   );

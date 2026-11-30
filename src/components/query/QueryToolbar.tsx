@@ -1,17 +1,13 @@
 import styled from "styled-components";
-import type { QueryStatus } from "../../game/types";
 import { Button, PrimaryButton } from "../ui/Button";
 import { Shortcut } from "../ui/Shortcut";
-import { StatusToken } from "../ui/StatusToken";
 import { Inline } from "../ui/Structure";
 export function QueryToolbar({
-  queryStatus,
   isComplete,
   revealedQuery,
   onRevealToggle,
   onRun,
 }: {
-  queryStatus: QueryStatus;
   isComplete: boolean;
   revealedQuery: string;
   onRevealToggle: () => void;
@@ -19,7 +15,6 @@ export function QueryToolbar({
 }) {
   return (
     <EditorHeading>
-      <StatusToken status={queryStatus} />
       <EditorActions>
         <ToolbarButton
           aria-pressed={Boolean(revealedQuery)}
@@ -49,7 +44,9 @@ const EditorHeading = styled(Inline)`
 
 const EditorActions = styled(Inline)`
   gap: 8px;
+  margin-left: auto;
   flex-wrap: wrap;
+  justify-content: flex-end;
 `;
 
 const ToolbarButton = styled(Button)`

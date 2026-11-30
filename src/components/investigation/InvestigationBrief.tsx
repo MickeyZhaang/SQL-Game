@@ -1,16 +1,24 @@
-import type { Objective } from "../../game/types";
+import type { Objective, QueryStatus } from "../../game/types";
 import styled from "styled-components";
 import { Eyebrow } from "../ui/Eyebrow";
-import { Body, HeadingTwo } from "../ui/Structure";
+import { Body, HeadingTwo, Inline } from "../ui/Structure";
+import { StatusToken } from "../ui/StatusToken";
 
 type InvestigationBriefProps = {
+  queryStatus: QueryStatus;
   objective: Objective;
 };
 
-export function InvestigationBrief({ objective }: InvestigationBriefProps) {
+export function InvestigationBrief({
+  queryStatus,
+  objective,
+}: InvestigationBriefProps) {
   return (
     <CaseFile>
-      <Eyebrow>INVESTIGATION</Eyebrow>
+      <BriefHeading>
+        <Eyebrow>INVESTIGATION</Eyebrow>
+        <StatusToken status={queryStatus} />
+      </BriefHeading>
       <BriefTitle>{objective.title}</BriefTitle>
       <BriefCopy>{objective.prompt}</BriefCopy>
     </CaseFile>
@@ -24,6 +32,11 @@ const CaseFile = styled.section`
   border: 1px solid #31372e;
   border-left: 3px solid #d6e68e;
   background: #191c17;
+`;
+
+const BriefHeading = styled(Inline)`
+  justify-content: space-between;
+  gap: 16px;
 `;
 
 const BriefTitle = styled(HeadingTwo)`
