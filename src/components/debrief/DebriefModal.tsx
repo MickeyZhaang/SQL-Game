@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import styled from "styled-components";
 import { AnswerSpecification } from "./AnswerSpecification";
 import { DataModel } from "./DataModel";
@@ -28,16 +28,8 @@ export function DebriefModal({
   onClose,
   world,
 }: DebriefModalProps) {
-  useEffect(() => {
-    const handlekeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handlekeyDown);
-    return () => window.removeEventListener("keydown", handlekeyDown);
-  }, [onClose]);
-
   return (
-    <Modal labelledBy="debrief-title" size="wide">
+    <Modal labelledBy="debrief-title" onClose={onClose} size="wide">
       <Dialog>
         <DialogHeading>
           <Eyebrow>RUN DEBRIEF</Eyebrow>

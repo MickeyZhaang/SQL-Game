@@ -1,18 +1,29 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useEffect, type HTMLAttributes, type ReactNode } from "react";
 import styled from "styled-components";
 
 type ModalProps = HTMLAttributes<HTMLElement> & {
   children: ReactNode;
   labelledBy: string;
+  onClose: () => void;
   size?: "standard" | "wide";
 };
 
 export function Modal({
   children,
   labelledBy,
+  onClose,
   size = "standard",
   ...props
 }: ModalProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
     <Backdrop role="presentation">
       <Dialog
