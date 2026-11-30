@@ -4,6 +4,7 @@ import { Button } from "../ui/Button";
 import { Eyebrow } from "../ui/Eyebrow";
 import { Modal } from "../ui/Modal";
 import { Body, HeadingTwo, Stack } from "../ui/Structure";
+import { useEffect } from "react";
 
 const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
   { id: "easy", label: "Easy", detail: "Selects and basic joins" },
@@ -17,6 +18,14 @@ type DifficultyModalProps = {
 };
 
 export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onCancel]);
+
   return (
     <Modal labelledBy="difficulty-title">
       <Dialog>
