@@ -43,6 +43,50 @@ const fontFamily = {
   mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
 };
 
+const fontSize = {
+  eyebrow: "0.68rem",
+  button: "0.6rem",
+  headingOne: "clamp(2rem, 4vw, 3.25rem)",
+  headingTwo: "1.25rem",
+  headingThree: "1rem",
+  code: "0.85em",
+  metadata: "0.7rem",
+  compact: "0.72rem",
+  small: "0.75rem",
+  detail: "0.78rem",
+  body: "0.8rem",
+  controls: "0.85rem",
+  value: "0.82rem",
+  editor: "0.93rem",
+};
+
+const space = {
+  4: "4px",
+  5: "5px",
+  6: "6px",
+  7: "7px",
+  8: "8px",
+  9: "9px",
+  10: "10px",
+  11: "11px",
+  12: "12px",
+  14: "14px",
+  15: "15px",
+  16: "16px",
+  18: "18px",
+  20: "20px",
+  22: "22px",
+  24: "24px",
+  26: "26px",
+  28: "28px",
+  32: "32px",
+};
+
+const radius = {
+  control: "5px",
+  pill: "999px",
+};
+
 export const theme = {
   color,
   breakpoint: {
@@ -52,67 +96,23 @@ export const theme = {
     contentMaxWidth: "1440px",
   },
   fontFamily,
-  fontSize: {
-    eyebrow: "0.68rem",
-    button: "0.6rem",
-    headingOne: "clamp(2rem, 4vw, 3.25rem)",
-    headingTwo: "1.25rem",
-    headingThree: "1rem",
-    code: "0.85em",
-    metadata: "0.7rem",
-    compact: "0.72rem",
-    small: "0.75rem",
-    detail: "0.78rem",
-    body: "0.8rem",
-    controls: "0.85rem",
-    value: "0.82rem",
-    editor: "0.93rem",
-  },
-  space: {
-    4: "4px",
-    5: "5px",
-    6: "6px",
-    7: "7px",
-    8: "8px",
-    9: "9px",
-    10: "10px",
-    11: "11px",
-    12: "12px",
-    14: "14px",
-    15: "15px",
-    16: "16px",
-    18: "18px",
-    20: "20px",
-    22: "22px",
-    24: "24px",
-    26: "26px",
-    28: "28px",
-    32: "32px",
-  },
-  radius: {
-    control: "5px",
-    pill: "999px",
-  },
+  fontSize,
+  space,
+  radius,
   button: {
     base: {
       padding: "9px 13px",
-      radius: "5px",
-      fontSize: "0.6rem",
+      radius: radius.control,
+      fontSize: fontSize.button,
       hoverBorder: color.borderHover,
       disabledOpacity: 0.5,
     },
     secondary: {
-      padding: "9px 13px",
-      radius: "5px",
-      fontSize: "0.6rem",
       border: color.borderStrong,
       text: color.text,
       background: "transparent",
     },
     primary: {
-      padding: "9px 13px",
-      radius: "5px",
-      fontSize: "0.6rem",
       text: "#10120e",
       border: color.accent,
       background: color.accent,
@@ -126,7 +126,7 @@ export const theme = {
   modal: {
     backdrop: {
       zIndex: 10,
-      padding: "20px",
+      padding: space[20],
       background: "rgba(4, 5, 4, 0.72)",
     },
     dialog: {
@@ -138,17 +138,17 @@ export const theme = {
       shadow: "0 24px 80px rgba(0, 0, 0, 0.45)",
     },
     content: {
-      padding: "26px",
+      padding: space[26],
     },
     heading: {
-      gap: "9px",
+      gap: space[9],
     },
   },
   statusToken: {
-    gap: "7px",
-    padding: "6px 9px",
-    radius: "999px",
-    fontSize: "0.72rem",
+    gap: space[7],
+    padding: `${space[6]} ${space[9]}`,
+    radius: radius.pill,
+    fontSize: fontSize.compact,
     fontWeight: 700,
     letterSpacing: "0.025em",
     indicatorSize: "6px",
@@ -186,16 +186,11 @@ export const theme = {
     },
   },
   editor: {
-    padding: "22px",
+    padding: space[22],
     text: color.textCode,
     background: color.canvas,
     fontFamily: fontFamily.mono,
-    fontSize: "0.93rem",
+    fontSize: fontSize.editor,
     lineHeight: 1.65,
-  },
-  typography: {
-    code: {
-      fontFamily: fontFamily.mono,
-    },
   },
 } as const;

@@ -37,21 +37,15 @@ const BaseButton = styled.button`
 `;
 
 const Secondary = styled(BaseButton)`
-  padding: ${theme.button.secondary.padding};
-  border-radius: ${theme.button.secondary.radius};
   color: ${theme.button.secondary.text};
   border-color: ${theme.button.secondary.border};
   background: ${theme.button.secondary.background};
-  font-size: ${theme.button.secondary.fontSize};
 `;
 
 const Primary = styled(BaseButton)`
-  padding: ${theme.button.primary.padding};
-  border-radius: ${theme.button.primary.radius};
   color: ${theme.button.primary.text};
   border-color: ${theme.button.primary.border};
   background: ${theme.button.primary.background};
-  font-size: ${theme.button.primary.fontSize};
   font-weight: ${theme.button.primary.fontWeight};
 `;
 
