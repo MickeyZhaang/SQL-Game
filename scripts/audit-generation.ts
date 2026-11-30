@@ -1,5 +1,5 @@
 import initSqlJs from "sql.js";
-import { buildCase } from "../src/game/generator";
+import { buildCase } from "../src/game/world/buildCase";
 import type { Difficulty, ObjectiveFamily } from "../src/game/types";
 import { isReadOnlyQuery, matchesExpected } from "../src/game/validation";
 

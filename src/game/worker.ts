@@ -1,6 +1,6 @@
 import initSqlJs, { type Database } from "sql.js";
 import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
-import { buildCase } from "./generator";
+import { buildCase } from "./world/buildCase";
 import type {
   Difficulty,
   QueryResult,
