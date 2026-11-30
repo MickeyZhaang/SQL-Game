@@ -1,4 +1,4 @@
-import { useEffect, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
 import styled from "styled-components";
 
 type ModalProps = HTMLAttributes<HTMLElement> & {
@@ -15,13 +15,27 @@ export function Modal({
   size = "standard",
   ...props
 }: ModalProps) {
+  const dialogRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
 
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !dialogRef.current?.contains(event.target)
+      )
+        onClose();
+    }
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
   }, [onClose]);
 
   return (
@@ -29,6 +43,7 @@ export function Modal({
       <Dialog
         aria-labelledby={labelledBy}
         aria-modal="true"
+        ref={dialogRef}
         role="dialog"
         $size={size}
         {...props}
