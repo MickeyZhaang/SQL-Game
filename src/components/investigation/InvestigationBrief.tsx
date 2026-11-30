@@ -7,15 +7,26 @@ type InvestigationBriefProps = {
   objective: Objective;
 };
 
+const queryStatusPresentation = {
+  "in-progress": { label: "In progress", tone: "neutral" },
+  success: { label: "Success", tone: "success" },
+  "try-again": { label: "Try again", tone: "danger" },
+} as const satisfies Record<
+  QueryStatus,
+  { label: string; tone: "neutral" | "success" | "danger" }
+>;
+
 export function InvestigationBrief({
   queryStatus,
   objective,
 }: InvestigationBriefProps) {
+  const status = queryStatusPresentation[queryStatus];
+
   return (
     <CaseFile>
       <BriefHeading>
         <Eyebrow>INVESTIGATION</Eyebrow>
-        <StatusToken status={queryStatus} />
+        <StatusToken tone={status.tone}>{status.label}</StatusToken>
       </BriefHeading>
       <BriefTitle>{objective.title}</BriefTitle>
       <BriefCopy>{objective.prompt}</BriefCopy>

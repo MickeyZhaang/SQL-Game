@@ -1,6 +1,11 @@
-export { Button, PrimaryButton } from "./Button";
+export {
+  Button,
+  PrimaryButton,
+  ToolbarButton,
+  ToolbarPrimaryButton,
+} from "./Button";
 export { Eyebrow } from "./Eyebrow";
-export { Modal } from "./Modal";
+export { Modal, ModalContent, ModalHeading, ModalTitle } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
 export { Shortcut } from "./Shortcut";
 export { SqlEditor } from "./SqlEditor";

@@ -1,60 +1,44 @@
+import type { HTMLAttributes, ReactNode } from "react";
 import styled from "styled-components";
 import { theme } from "./theme";
 
-import type { QueryStatus } from "../../game/types";
+type StatusTone = keyof typeof theme.statusToken.tone;
 
-type StatusTokenProps = {
-  status: QueryStatus;
+type StatusTokenProps = HTMLAttributes<HTMLSpanElement> & {
+  children: ReactNode;
+  tone?: StatusTone;
 };
 
-const statusLabels: Record<QueryStatus, string> = {
-  "in-progress": "In progress",
-  success: "Success",
-  "try-again": "Try again",
-};
-
-export function StatusToken({ status }: StatusTokenProps) {
+export function StatusToken({
+  children,
+  tone = "neutral",
+  ...props
+}: StatusTokenProps) {
   return (
-    <Token $status={status} role="status">
+    <Token $tone={tone} role="status" {...props}>
       <Indicator />
-      {statusLabels[status]}
+      {children}
     </Token>
   );
 }
 
-const Token = styled.span<{ $status: QueryStatus }>`
+const Token = styled.span<{ $tone: StatusTone }>`
   display: inline-flex;
   align-items: center;
-  gap: ${theme.space[7]};
-  padding: ${theme.space[6]} ${theme.space[9]};
-  color: ${({ $status }) =>
-    $status === "success"
-      ? theme.color.accent
-      : $status === "try-again"
-        ? theme.color.danger
-        : theme.color.statusNeutral};
-  border: 1px solid
-    ${({ $status }) =>
-      $status === "success"
-        ? theme.color.accentMuted
-        : $status === "try-again"
-          ? theme.color.statusDangerBorder
-          : theme.color.statusNeutralBorder};
-  border-radius: ${theme.radius.pill};
-  background: ${({ $status }) =>
-    $status === "success"
-      ? theme.color.statusSuccessSurface
-      : $status === "try-again"
-        ? theme.color.statusDangerSurface
-        : theme.color.statusNeutralSurface};
-  font-size: ${theme.fontSize.compact};
-  font-weight: 700;
-  letter-spacing: 0.025em;
+  gap: ${theme.statusToken.gap};
+  padding: ${theme.statusToken.padding};
+  color: ${({ $tone }) => theme.statusToken.tone[$tone].text};
+  border: 1px solid ${({ $tone }) => theme.statusToken.tone[$tone].border};
+  border-radius: ${theme.statusToken.radius};
+  background: ${({ $tone }) => theme.statusToken.tone[$tone].background};
+  font-size: ${theme.statusToken.fontSize};
+  font-weight: ${theme.statusToken.fontWeight};
+  letter-spacing: ${theme.statusToken.letterSpacing};
 `;
 
 const Indicator = styled.span`
-  width: 6px;
-  height: 6px;
+  width: ${theme.statusToken.indicatorSize};
+  height: ${theme.statusToken.indicatorSize};
   border-radius: 50%;
   background: currentColor;
 `;

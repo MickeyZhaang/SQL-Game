@@ -1,5 +1,11 @@
 import styled from "styled-components";
-import { Button, Inline, PrimaryButton, Shortcut, theme } from "../ui";
+import {
+  Inline,
+  Shortcut,
+  theme,
+  ToolbarButton,
+  ToolbarPrimaryButton,
+} from "../ui";
 export function QueryToolbar({
   isComplete,
   revealedQuery,
@@ -45,13 +51,4 @@ const EditorActions = styled(Inline)`
   margin-left: auto;
   flex-wrap: wrap;
   justify-content: flex-end;
-`;
-
-const ToolbarButton = styled(Button)`
-  font-weight: 700;
-  letter-spacing: 0.08em;
-`;
-
-const ToolbarPrimaryButton = styled(PrimaryButton)`
-  letter-spacing: 0.08em;
 `;

@@ -98,9 +98,9 @@ const SolutionCode = styled.pre`
   margin: 22px 0 0;
   color: ${theme.color.accent};
   white-space: pre-wrap;
-  font:
-    0.93rem/1.65 ui-monospace,
-    monospace;
+  font-family: ${theme.editor.fontFamily};
+  font-size: ${theme.editor.fontSize};
+  line-height: ${theme.editor.lineHeight};
 `;
 
 const ErrorMessage = styled(Body)`

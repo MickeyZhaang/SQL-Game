@@ -1,5 +1,6 @@
 import { useEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
 import styled from "styled-components";
+import { HeadingTwo, Stack } from "./Structure";
 import { theme } from "./theme";
 
 type ModalProps = HTMLAttributes<HTMLElement> & {
@@ -57,20 +58,36 @@ export function Modal({
 
 const Backdrop = styled.div`
   position: fixed;
-  z-index: 10;
+  z-index: ${theme.modal.backdrop.zIndex};
   inset: 0;
   display: grid;
   overflow-y: auto;
-  padding: ${theme.space[20]};
-  background: rgba(4, 5, 4, 0.72);
+  padding: ${theme.modal.backdrop.padding};
+  background: ${theme.modal.backdrop.background};
   place-items: center;
 `;
 
 const Dialog = styled.section<{ $size: "standard" | "wide" }>`
-  width: min(100%, ${({ $size }) => ($size === "wide" ? "760px" : "620px")});
-  max-height: calc(100dvh - 40px);
+  width: min(
+    100%,
+    ${({ $size }) =>
+      $size === "wide"
+        ? theme.modal.dialog.wideWidth
+        : theme.modal.dialog.standardWidth}
+  );
+  max-height: calc(100dvh - ${theme.modal.dialog.viewportInset});
   overflow: auto;
-  border: 1px solid ${theme.color.borderModal};
-  background: ${theme.color.surfaceRaised};
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  border: 1px solid ${theme.modal.dialog.border};
+  background: ${theme.modal.dialog.background};
+  box-shadow: ${theme.modal.dialog.shadow};
 `;
+
+export const ModalContent = styled(Stack)`
+  padding: ${theme.modal.content.padding};
+`;
+
+export const ModalHeading = styled(Stack)`
+  gap: ${theme.modal.heading.gap};
+`;
+
+export const ModalTitle = styled(HeadingTwo)``;
