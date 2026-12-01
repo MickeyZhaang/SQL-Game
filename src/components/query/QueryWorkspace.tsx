@@ -80,6 +80,9 @@ const EditorPanel = styled.section`
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid ${theme.color.border};
+  border-radius: ${theme.radius.default};
 `;
 
 const EditorSurface = styled.div`

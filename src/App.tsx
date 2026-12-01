@@ -111,12 +111,10 @@ const GameShell = styled.main`
 const Workspace = styled.section`
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);
+  gap: ${theme.space.lg};
   min-height: 37.5rem;
   max-width: ${theme.layout.contentMaxWidth};
   margin: 0 auto;
-  border: 1px solid ${theme.color.border};
-  border-radius: ${theme.radius.default};
-  overflow: hidden;
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     grid-template-columns: 1fr;

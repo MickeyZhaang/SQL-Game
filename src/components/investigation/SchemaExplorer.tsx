@@ -36,15 +36,14 @@ export function SchemaExplorer({ tables }: SchemaExplorerProps) {
 
 const Schema = styled.aside`
   padding: ${theme.space.lg} ${theme.space.md};
-  border-right: 1px solid ${theme.color.border};
+  border: 1px solid ${theme.color.border};
+  border-radius: ${theme.radius.default};
   background: ${theme.color.surface};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: ${theme.space.sm};
-    border-right: 0;
-    border-bottom: 1px solid ${theme.color.border};
   }
 `;
 
