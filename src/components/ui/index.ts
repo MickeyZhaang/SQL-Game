@@ -5,6 +5,8 @@ export { ProgressBar } from "./ProgressBar";
 export { Shortcut } from "./Shortcut";
 export { SqlEditor } from "./SqlEditor";
 export { StatusToken } from "./StatusToken";
+export { Tag } from "./Tag";
+export { Tooltip } from "./Tooltip";
 export {
   Body,
   Code,

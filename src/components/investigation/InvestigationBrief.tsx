@@ -1,10 +1,19 @@
 import type { Objective, QueryStatus } from "../../game/types";
 import styled from "styled-components";
-import { Body, Eyebrow, HeadingTwo, Inline, StatusToken, theme } from "../ui";
+import {
+  Body,
+  Button,
+  Eyebrow,
+  HeadingTwo,
+  Inline,
+  StatusToken,
+  theme,
+} from "../ui";
 
 type InvestigationBriefProps = {
   queryStatus: QueryStatus;
   objective: Objective;
+  onOpenDebrief: () => void;
 };
 
 const queryStatusPresentation = {
@@ -19,6 +28,7 @@ const queryStatusPresentation = {
 export function InvestigationBrief({
   queryStatus,
   objective,
+  onOpenDebrief,
 }: InvestigationBriefProps) {
   const status = queryStatusPresentation[queryStatus];
 
@@ -30,6 +40,9 @@ export function InvestigationBrief({
       </BriefHeading>
       <BriefTitle>{objective.title}</BriefTitle>
       <BriefCopy>{objective.prompt}</BriefCopy>
+      <BriefFooter>
+        <DebriefButton onClick={onOpenDebrief}>Debrief</DebriefButton>
+      </BriefFooter>
     </CaseFile>
   );
 }
@@ -57,4 +70,15 @@ const BriefCopy = styled(Body)`
   max-width: 42rem;
   margin-top: ${theme.space.sm};
   color: ${theme.color.textSecondary};
+`;
+
+const BriefFooter = styled.div`
+  display: flex;
+  justify-content: flex-start;
+  margin-top: ${theme.space.lg};
+`;
+
+const DebriefButton = styled(Button)`
+  padding: ${theme.space.md} ${theme.space.lg};
+  font-size: ${theme.font.size.small};
 `;

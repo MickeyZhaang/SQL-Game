@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 import { DebriefModal } from "./components/debrief/DebriefModal";
 import { LoadingScreen } from "./components/generation/LoadingScreen";
@@ -9,8 +9,21 @@ import { DifficultyModal } from "./components/run/DifficultyModal";
 import { RunHeader } from "./components/run/RunHeader";
 import { theme } from "./components/ui";
 import { useGameSession } from "./hooks/useGameSession";
+import { useProgress } from "./game/progression/context";
+import { chooseGameDifficulty } from "./game/progression/difficulty";
+import { protectionCost } from "./game/progression/constants";
+import { ShopModal } from "./components/progression/ShopModal";
 
 function App() {
+  const {
+    progress: player,
+    startGame,
+    selectMode,
+    recordSolved,
+    restartUnsolved,
+    revealSolution,
+    purchaseProtection,
+  } = useProgress();
   const {
     seed,
     mode,
@@ -28,9 +41,34 @@ function App() {
     executeQuery,
     updateQuery,
     toggleSolution,
-  } = useGameSession();
+  } = useGameSession({
+    playMode: player.playMode,
+    streak: player.streak,
+    onSolved: recordSolved,
+    onReveal: revealSolution,
+  });
   const [isDifficultyPickerOpen, setIsDifficultyPickerOpen] = useState(false);
   const [isDebriefOpen, setIsDebriefOpen] = useState(false);
+  const [isShopOpen, setIsShopOpen] = useState(false);
+  useEffect(() => {
+    function handleShopShortcut(event: KeyboardEvent) {
+      if (
+        event.metaKey &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "b" &&
+        player.playMode === "game" &&
+        !isLoading &&
+        !isDifficultyPickerOpen &&
+        !isDebriefOpen
+      ) {
+        event.preventDefault();
+        setIsShopOpen((open) => !open);
+      }
+    }
+    window.addEventListener("keydown", handleShopShortcut);
+    return () => window.removeEventListener("keydown", handleShopShortcut);
+  }, [player.playMode, isLoading, isDifficultyPickerOpen, isDebriefOpen]);
   if (isLoading || !world)
     return (
       <>
@@ -43,12 +81,18 @@ function App() {
     <GameShell>
       <GlobalStyle />
       <RunHeader
-        onOpenDebrief={() => setIsDebriefOpen(true)}
+        playMode={player.playMode}
+        streak={player.streak}
+        longestStreak={player.longestStreak}
+        currency={player.currency}
+        protections={player.protections}
+        onOpenShop={() => setIsShopOpen(true)}
         onOpenNewRun={() => setIsDifficultyPickerOpen(true)}
       />
       <InvestigationBrief
         queryStatus={queryStatus}
         objective={world.objective}
+        onOpenDebrief={() => setIsDebriefOpen(true)}
       />
       <Workspace>
         <SchemaExplorer tables={world.tables} />
@@ -66,9 +110,22 @@ function App() {
       </Workspace>
       {isDifficultyPickerOpen && (
         <DifficultyModal
+          initialMode={player.playMode}
           onCancel={() => setIsDifficultyPickerOpen(false)}
-          onSelect={(mode) => {
-            beginNewRun(mode);
+          onSelect={(playMode, difficulty) => {
+            if (playMode === "game") startGame();
+            else {
+              if (player.playMode === "game" && !isComplete) restartUnsolved();
+              selectMode("zen");
+            }
+            const nextDifficulty =
+              playMode === "game"
+                ? chooseGameDifficulty(
+                    crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
+                    0,
+                  )
+                : (difficulty ?? "easy");
+            beginNewRun(nextDifficulty);
             setIsDifficultyPickerOpen(false);
           }}
         />
@@ -78,6 +135,15 @@ function App() {
           isComplete={isComplete}
           onClose={() => setIsDebriefOpen(false)}
           world={world}
+        />
+      )}
+      {isShopOpen && (
+        <ShopModal
+          currency={player.currency}
+          protections={player.protections}
+          cost={protectionCost}
+          onPurchase={purchaseProtection}
+          onClose={() => setIsShopOpen(false)}
         />
       )}
     </GameShell>

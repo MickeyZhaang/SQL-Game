@@ -1,4 +1,6 @@
 import styled from "styled-components";
+import { useState } from "react";
+import type { PlayMode } from "../../game/progression/types";
 import type { Difficulty } from "../../game/types";
 import {
   Body,
@@ -9,6 +11,7 @@ import {
   ModalHeading,
   ModalTitle,
   Stack,
+  Tag,
   theme,
 } from "../ui";
 
@@ -19,26 +22,66 @@ const modes: Array<{ id: Difficulty; label: string; detail: string }> = [
 ];
 
 type DifficultyModalProps = {
+  initialMode: PlayMode;
   onCancel: () => void;
-  onSelect: (mode: Difficulty) => void;
+  onSelect: (mode: PlayMode, difficulty?: Difficulty) => void;
 };
 
-export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
+export function DifficultyModal({
+  initialMode,
+  onCancel,
+  onSelect,
+}: DifficultyModalProps) {
+  const [playMode, setPlayMode] = useState<PlayMode>(initialMode);
   return (
     <Modal labelledBy="difficulty-title" onClose={onCancel}>
       <Dialog>
         <ModalHeading>
           <Eyebrow>NEW INVESTIGATION</Eyebrow>
-          <ModalTitle id="difficulty-title">Choose difficulty</ModalTitle>
-          <ModalCopy>Every option starts a new seeded world.</ModalCopy>
+          <ModalTitle id="difficulty-title">Change Game</ModalTitle>
+          <ModalCopy>Choose how you want to play.</ModalCopy>
         </ModalHeading>
         <Options>
-          {modes.map((option) => (
-            <OptionButton key={option.id} onClick={() => onSelect(option.id)}>
-              <OptionLabel>{option.label}</OptionLabel>
-              <OptionDetail>{option.detail}</OptionDetail>
+          <OptionButton
+            onClick={() => setPlayMode("game")}
+            aria-pressed={playMode === "game"}
+          >
+            <OptionLabel>
+              Roguelite <Tag>Beta</Tag>
+            </OptionLabel>
+            <OptionDetail>
+              Build a streak, earn credits, and face changing difficulty
+            </OptionDetail>
+          </OptionButton>
+          <OptionButton
+            onClick={() => setPlayMode("zen")}
+            aria-pressed={playMode === "zen"}
+          >
+            <OptionLabel>Zen mode</OptionLabel>
+            <OptionDetail>
+              Practice at your chosen difficulty without stakes
+            </OptionDetail>
+          </OptionButton>
+        </Options>
+        <Options>
+          {playMode === "game" ? (
+            <OptionButton onClick={() => onSelect("game")}>
+              <OptionLabel>Start roguelite</OptionLabel>
+              <OptionDetail>
+                Mostly medium cases, with easy and hard mixed in
+              </OptionDetail>
             </OptionButton>
-          ))}
+          ) : (
+            modes.map((option) => (
+              <OptionButton
+                key={option.id}
+                onClick={() => onSelect("zen", option.id)}
+              >
+                <OptionLabel>{option.label}</OptionLabel>
+                <OptionDetail>{option.detail}</OptionDetail>
+              </OptionButton>
+            ))
+          )}
         </Options>
         <Button onClick={onCancel}>Cancel</Button>
       </Dialog>
@@ -61,6 +104,9 @@ const OptionButton = styled(Button)`
   justify-content: space-between;
   padding: ${theme.space.lg};
   text-align: left;
+  &[aria-pressed="true"] {
+    border-color: ${theme.color.accent};
+  }
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     flex-direction: column;
@@ -68,7 +114,11 @@ const OptionButton = styled(Button)`
     gap: ${theme.space.sm};
   }
 `;
-const OptionLabel = styled.strong``;
+const OptionLabel = styled.strong`
+  display: inline-flex;
+  align-items: center;
+  gap: ${theme.space.sm};
+`;
 const OptionDetail = styled.span`
   color: ${theme.color.textMuted};
   font-size: ${theme.font.size.detail};

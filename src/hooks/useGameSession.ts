@@ -9,6 +9,8 @@ import type {
 } from "../game/types";
 import { familyForSeed } from "../game/questions";
 import GameWorker from "../game/worker?worker";
+import { chooseGameDifficulty } from "../game/progression/difficulty";
+import type { PlayMode } from "../game/progression/types";
 const storageKey = "sql-game-current-seed";
 const modeStorageKey = "sql-game-current-mode";
 const familyHistoryKey = "sql-game-family-history";
@@ -61,7 +63,20 @@ function runKey(seed: string, mode: Difficulty) {
 
 type GenerationPresentation = "foreground" | "background";
 
-export function useGameSession() {
+export function useGameSession(options: {
+  playMode: PlayMode;
+  streak: number;
+  onSolved: (difficulty: Difficulty) => void;
+  onReveal: () => void;
+}) {
+  const optionsRef = useRef(options);
+  useEffect(() => {
+    optionsRef.current = options;
+  });
+  const rewardedRun = useRef<string | null>(null);
+  const solutionSeen = useRef(false);
+  const worldRef = useRef<World | null>(null);
+  const completedRef = useRef(false);
   const worker = useRef<Worker | null>(null);
   const loadingStartedAt = useRef(0);
   const loadingDuration = useRef(minimumLoadingTime);
@@ -181,11 +196,15 @@ export function useGameSession() {
     pendingRun.current = undefined;
     loadingGate.current = undefined;
     setWorld(nextWorld);
+    worldRef.current = nextWorld;
     rememberFamily(nextWorld.objective.family);
     currentMode.current = nextWorld.mode;
     setSeed(nextWorld.seed);
     setMode(nextWorld.mode);
     setIsComplete(false);
+    completedRef.current = false;
+    rewardedRun.current = null;
+    solutionSeen.current = false;
     setQuery(nextWorld.objective.starterQuery);
     setResult(null);
     setQueryStatus("in-progress");
@@ -198,9 +217,15 @@ export function useGameSession() {
     localStorage.setItem(modeStorageKey, nextWorld.mode);
   }
 
-  function startNextRun() {
+  function startNextRun(nextStreak: number) {
     if (pendingRun.current) return;
-    const nextMode = currentMode.current;
+    const nextMode =
+      optionsRef.current.playMode === "game"
+        ? chooseGameDifficulty(
+            crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
+            nextStreak,
+          )
+        : currentMode.current;
     startGeneration(nextSeedFor(nextMode), nextMode, "background");
   }
 
@@ -225,12 +250,30 @@ export function useGameSession() {
             : "in-progress",
         );
         if (message.result.solved) {
+          completedRef.current = true;
+          const completed = worldRef.current;
+          const earnsStreak = Boolean(
+            completed &&
+            rewardedRun.current !== completed.seed &&
+            !solutionSeen.current &&
+            optionsRef.current.playMode === "game",
+          );
+          if (completed && rewardedRun.current !== completed.seed) {
+            rewardedRun.current = completed.seed;
+            if (!solutionSeen.current)
+              optionsRef.current.onSolved(completed.mode);
+          }
           setIsComplete(true);
-          startNextRun();
+          startNextRun(optionsRef.current.streak + (earnsStreak ? 1 : 0));
         }
         setError("");
       }
-      if (message.type === "solution") setRevealedQuery(message.query);
+      if (message.type === "solution") {
+        if (!solutionSeen.current && !completedRef.current)
+          optionsRef.current.onReveal();
+        solutionSeen.current = true;
+        setRevealedQuery(message.query);
+      }
       if (
         message.type === "error" &&
         (!message.runId || message.runId === pendingRun.current?.run)
