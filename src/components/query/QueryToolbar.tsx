@@ -4,7 +4,7 @@ import {
   Inline,
   PanelHeader,
   PrimaryButton,
-  Shortcut,
+  Tooltip,
   theme,
 } from "../ui";
 export function QueryToolbar({
@@ -28,12 +28,16 @@ export function QueryToolbar({
         >
           {revealedQuery ? "HIDE SOLUTION" : "SOLUTION"}
         </Button>
-        <Button disabled={isComplete} onClick={() => onRun("test")}>
-          TEST <Shortcut>⌘ + '</Shortcut>
-        </Button>
-        <PrimaryButton disabled={isComplete} onClick={() => onRun("submit")}>
-          SUBMIT <Shortcut>⌘ + ↵</Shortcut>
-        </PrimaryButton>
+        <Tooltip label="Test query · ⌘ + '" focusable={false}>
+          <Button disabled={isComplete} onClick={() => onRun("test")}>
+            TEST
+          </Button>
+        </Tooltip>
+        <Tooltip label="Submit query · ⌘ + ↵" focusable={false}>
+          <PrimaryButton disabled={isComplete} onClick={() => onRun("submit")}>
+            SUBMIT
+          </PrimaryButton>
+        </Tooltip>
       </EditorActions>
     </PanelHeader>
   );
