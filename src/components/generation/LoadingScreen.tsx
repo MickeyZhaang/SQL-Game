@@ -20,7 +20,9 @@ export function LoadingScreen({ mode, progress, seed }: LoadingScreenProps) {
       <LoadingCopy>
         <StageLabel stage={progress.stage} />
       </LoadingCopy>
-      <ProgressBar value={progress.progress} />
+      <ProgressFrame>
+        <ProgressBar value={progress.progress} />
+      </ProgressFrame>
       <LoadingNote>
         This exact dataset can be restarted or shared using its seed.
       </LoadingNote>
@@ -31,7 +33,7 @@ export function LoadingScreen({ mode, progress, seed }: LoadingScreenProps) {
 const Shell = styled.main`
   display: grid;
   min-height: 100vh;
-  padding: ${theme.space[28]};
+  padding: ${theme.space.xxxl};
   color: ${theme.color.text};
   background: ${theme.color.canvas};
   place-content: center;
@@ -39,14 +41,18 @@ const Shell = styled.main`
 `;
 
 const LoadingTitle = styled(HeadingOne)`
-  max-width: 660px;
-  margin: 0 auto;
+  max-width: 42rem;
+  margin: ${theme.space.sm} auto 0;
 `;
 const LoadingCopy = styled(Body)`
-  margin-top: 36px;
+  margin-top: ${theme.space.xxxl};
   color: ${theme.color.textSecondary};
+`;
+const ProgressFrame = styled.div`
+  width: min(26.25rem, 100%);
+  margin: ${theme.space.md} auto;
 `;
 const LoadingNote = styled(Body)`
   color: ${theme.color.textDim};
-  font-size: ${theme.fontSize.body};
+  font-size: ${theme.font.size.detail};
 `;

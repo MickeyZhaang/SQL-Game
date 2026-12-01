@@ -3,7 +3,14 @@ import { GenerationLabel as StageLabel } from "../generation/GenerationLabel";
 import type { QueryResult } from "../../game/types";
 import styled from "styled-components";
 import { QueryToolbar } from "./QueryToolbar";
-import { Body, Eyebrow, Inline, ProgressBar, SqlEditor, theme } from "../ui";
+import {
+  Body,
+  Eyebrow,
+  PanelHeader,
+  ProgressBar,
+  SqlEditor,
+  theme,
+} from "../ui";
 import { QueryResults } from "./QueryResults";
 
 type QueryWorkspaceProps = {
@@ -53,13 +60,13 @@ export function QueryWorkspace({
         )}
         {generationProgress && (
           <EditorGeneration>
-            <GenerationHeading>
+            <PanelHeader>
               <Eyebrow>NEXT RUN</Eyebrow>
               <GenerationLabel>
                 <StageLabel stage={generationProgress.stage} />
               </GenerationLabel>
-            </GenerationHeading>
-            <ProgressBar value={generationProgress.progress} variant="edge" />
+            </PanelHeader>
+            <ProgressBar value={generationProgress.progress} />
           </EditorGeneration>
         )}
       </EditorSurface>
@@ -77,37 +84,33 @@ const EditorPanel = styled.section`
 
 const EditorSurface = styled.div`
   position: relative;
-  flex: 0 0 270px;
+  flex: 0 0 16rem;
   min-height: 0;
-
-  @media (max-width: ${theme.breakpoint.mobile}) {
-    flex-basis: 250px;
-  }
 `;
 
 const SolutionOverlay = styled.div`
   position: absolute;
   inset: 0;
   overflow: auto;
-  padding: ${theme.space[20]} ${theme.space[22]};
-  color: ${theme.color.textCode};
+  padding: ${theme.space.xl};
+  color: ${theme.color.text};
   background: ${theme.color.canvas};
 `;
 
 const SolutionCode = styled.pre`
-  margin: 22px 0 0;
+  margin: ${theme.space.xl} 0 0;
   color: ${theme.color.accent};
   white-space: pre-wrap;
-  font-family: ${theme.editor.fontFamily};
-  font-size: ${theme.editor.fontSize};
-  line-height: ${theme.editor.lineHeight};
+  font-family: ${theme.font.family.mono};
+  font-size: ${theme.font.size.editor};
+  line-height: ${theme.font.lineHeight.code};
 `;
 
 const ErrorMessage = styled(Body)`
-  padding: ${theme.space[20]};
+  padding: ${theme.space.xl};
   color: ${theme.color.danger};
-  border-top: 1px solid ${theme.color.dangerBorder};
-  background: ${theme.color.dangerSurface};
+  border-top: 1px solid ${theme.color.danger};
+  background: ${theme.color.surface};
 `;
 
 const EditorGeneration = styled.section`
@@ -120,12 +123,7 @@ const EditorGeneration = styled.section`
   background: ${theme.color.surfaceRaised};
 `;
 
-const GenerationHeading = styled(Inline)`
-  justify-content: space-between;
-  padding: ${theme.space[8]} ${theme.space[12]};
-`;
-
 const GenerationLabel = styled(Body)`
-  color: ${theme.color.textLowContrast};
-  font-size: ${theme.fontSize.small};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.small};
 `;

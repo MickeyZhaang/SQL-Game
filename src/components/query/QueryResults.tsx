@@ -6,6 +6,7 @@ import {
   Button,
   Eyebrow,
   Inline,
+  PanelHeader,
   Table,
   TableBody,
   TableCell,
@@ -17,10 +18,10 @@ import {
 export function QueryResults({ result }: { result: QueryResult | null }) {
   return (
     <ResultsPanelContainer>
-      <ResultsHeading>
+      <PanelHeader>
         <Eyebrow>{result?.submitted ? "SUBMISSION" : "OUTPUT"}</Eyebrow>
         {result?.solved && <ResultStatus>Finding confirmed</ResultStatus>}
-      </ResultsHeading>
+      </PanelHeader>
       {result ? (
         <ResultTable result={result} />
       ) : (
@@ -67,10 +68,10 @@ function ResultTable({ result }: { result: QueryResult }) {
       </TableScroll>
       {hasMoreRows && (
         <ResultExpansion>
-          <Body>
+          <ExpansionCopy>
             Showing {showAllRows ? result.values.length : previewLimit} of{" "}
             {result.values.length} rows
-          </Body>
+          </ExpansionCopy>
           <Button onClick={() => setShowAllRows((current) => !current)}>
             {showAllRows ? "Show preview" : "Show all rows"}
           </Button>
@@ -87,52 +88,49 @@ const ResultsPanelContainer = styled.section`
   border-top: 1px solid ${theme.color.border};
   background: ${theme.color.surface};
 `;
-const ResultsHeading = styled(Inline)`
-  justify-content: space-between;
-  padding: ${theme.space[14]} ${theme.space[18]};
-  border-bottom: 1px solid ${theme.color.border};
-`;
 const ResultStatus = styled.span`
   color: ${theme.color.accent};
-  font-size: ${theme.fontSize.body};
+  font-size: ${theme.font.size.detail};
   font-weight: 700;
 `;
 const EmptyMessage = styled(Body)`
-  padding: ${theme.space[20]};
+  padding: ${theme.space.xl};
   color: ${theme.color.textDim};
-  font-size: ${theme.fontSize.compact};
+  font-size: ${theme.font.size.small};
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: ${theme.font.tracking.caps};
 `;
 const TableScroll = styled.div`
-  max-height: 280px;
+  max-height: 18rem;
   overflow: auto;
 `;
 const ResultExpansion = styled(Inline)`
   justify-content: space-between;
-  padding: ${theme.space[9]} ${theme.space[12]};
-  color: ${theme.color.textLowContrast};
-  border-top: 1px solid ${theme.color.borderTable};
-  font-size: ${theme.fontSize.small};
+  padding: ${theme.space.sm} ${theme.space.md};
+  color: ${theme.color.textMuted};
+  border-top: 1px solid ${theme.color.border};
+  font-size: ${theme.font.size.small};
+`;
+const ExpansionCopy = styled(Body)`
+  font-size: ${theme.font.size.small};
 `;
 const ResultTableElement = styled(Table)`
   width: 100%;
-  font:
-    0.8rem ui-monospace,
-    monospace;
+  font-family: ${theme.font.family.mono};
+  font-size: ${theme.font.size.detail};
   text-align: left;
 `;
 const ResultTableHeader = styled(TableHeader)`
-  padding: ${theme.space[11]} ${theme.space[16]};
-  color: ${theme.color.textMuted};
-  border-bottom: 1px solid ${theme.color.borderTable};
-  background: ${theme.color.surfaceTable};
+  padding: ${theme.space.md} ${theme.space.lg};
+  color: ${theme.color.textSecondary};
+  border-bottom: 1px solid ${theme.color.border};
+  background: ${theme.color.surfaceRaised};
   font-weight: 500;
   white-space: nowrap;
 `;
 const ResultTableCell = styled(TableCell)`
-  padding: ${theme.space[11]} ${theme.space[16]};
-  color: ${theme.color.textStrong};
-  border-bottom: 1px solid ${theme.color.borderTable};
+  padding: ${theme.space.md} ${theme.space.lg};
+  color: ${theme.color.text};
+  border-bottom: 1px solid ${theme.color.border};
   white-space: nowrap;
 `;

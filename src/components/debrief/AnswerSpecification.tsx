@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import type { AnswerSpecification as AnswerSpecificationValue } from "../../game/types";
-import { Body, Stack, theme } from "../ui";
+import { Body, InsetPanel, theme } from "../ui";
 
 type AnswerSpecificationProps = {
   specification: AnswerSpecificationValue;
@@ -37,30 +37,26 @@ export function AnswerSpecification({
   );
 }
 
-const Specification = styled(Stack)`
-  gap: ${theme.space[9]};
-  padding: ${theme.space[16]};
-  border: 1px solid ${theme.color.borderSubtle};
-  background: ${theme.color.surface};
+const Specification = styled(InsetPanel)`
+  gap: ${theme.space.sm};
 `;
 
 const SpecificationRow = styled.div`
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
-  gap: ${theme.space[12]};
+  gap: ${theme.space.md};
   align-items: baseline;
 `;
 
 const SpecificationLabel = styled(Body)`
-  color: ${theme.color.textFaint};
-  font-size: ${theme.fontSize.metadata};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.label};
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: ${theme.font.tracking.caps};
   text-transform: uppercase;
 `;
 
 const SpecificationValue = styled(Body)`
-  color: ${theme.color.textMuted};
-  font-size: ${theme.fontSize.detail};
-  line-height: 1.45;
+  color: ${theme.color.textSecondary};
+  font-size: ${theme.font.size.detail};
 `;

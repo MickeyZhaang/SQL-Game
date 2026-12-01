@@ -1,10 +1,11 @@
 import styled from "styled-components";
 import {
+  Button,
   Inline,
+  PanelHeader,
+  PrimaryButton,
   Shortcut,
   theme,
-  ToolbarButton,
-  ToolbarPrimaryButton,
 } from "../ui";
 export function QueryToolbar({
   isComplete,
@@ -18,36 +19,28 @@ export function QueryToolbar({
   onRun: (action: "test" | "submit") => void;
 }) {
   return (
-    <EditorHeading>
+    <PanelHeader>
       <EditorActions>
-        <ToolbarButton
+        <Button
           aria-pressed={Boolean(revealedQuery)}
           disabled={isComplete}
           onClick={onRevealToggle}
         >
           {revealedQuery ? "HIDE SOLUTION" : "SOLUTION"}
-        </ToolbarButton>
-        <ToolbarButton disabled={isComplete} onClick={() => onRun("test")}>
+        </Button>
+        <Button disabled={isComplete} onClick={() => onRun("test")}>
           TEST <Shortcut>⌘ + '</Shortcut>
-        </ToolbarButton>
-        <ToolbarPrimaryButton
-          disabled={isComplete}
-          onClick={() => onRun("submit")}
-        >
+        </Button>
+        <PrimaryButton disabled={isComplete} onClick={() => onRun("submit")}>
           SUBMIT <Shortcut>⌘ + ↵</Shortcut>
-        </ToolbarPrimaryButton>
+        </PrimaryButton>
       </EditorActions>
-    </EditorHeading>
+    </PanelHeader>
   );
 }
-const EditorHeading = styled(Inline)`
-  justify-content: space-between;
-  padding: ${theme.space[14]} ${theme.space[18]};
-  border-bottom: 1px solid ${theme.color.border};
-`;
 
 const EditorActions = styled(Inline)`
-  gap: ${theme.space[8]};
+  gap: ${theme.space.sm};
   margin-left: auto;
   flex-wrap: wrap;
   justify-content: flex-end;

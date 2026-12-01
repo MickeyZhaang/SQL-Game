@@ -88,7 +88,7 @@ const GlobalStyle = createGlobalStyle`
   :root {
     color: ${theme.color.text};
     background: ${theme.color.canvas};
-    font-family: ${theme.fontFamily.sans};
+    font-family: ${theme.font.family.sans};
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -99,22 +99,24 @@ const GlobalStyle = createGlobalStyle`
 
 const GameShell = styled.main`
   min-height: 100vh;
-  padding: 32px;
+  padding: ${theme.space.xxxl};
   color: ${theme.color.text};
   background: ${theme.color.canvas};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
-    padding: 18px;
+    padding: ${theme.space.lg};
   }
 `;
 
 const Workspace = styled.section`
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr);
-  min-height: 600px;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 37.5rem;
   max-width: ${theme.layout.contentMaxWidth};
   margin: 0 auto;
   border: 1px solid ${theme.color.border};
+  border-radius: ${theme.radius.default};
+  overflow: hidden;
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     grid-template-columns: 1fr;

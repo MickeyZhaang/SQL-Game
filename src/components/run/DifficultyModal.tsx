@@ -47,29 +47,32 @@ export function DifficultyModal({ onCancel, onSelect }: DifficultyModalProps) {
 }
 
 const Dialog = styled(ModalContent)`
-  gap: ${theme.space[22]};
+  gap: ${theme.space.xl};
 `;
 const ModalCopy = styled(Body)`
-  color: ${theme.color.textSubtle};
+  color: ${theme.color.textMuted};
 `;
 const Options = styled(Stack)`
-  gap: ${theme.space[8]};
+  gap: ${theme.space.sm};
 `;
 const OptionButton = styled(Button)`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: ${theme.space[15]};
+  padding: ${theme.space.lg};
   text-align: left;
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     flex-direction: column;
     align-items: flex-start;
-    gap: ${theme.space[5]};
+    gap: ${theme.space.sm};
   }
 `;
 const OptionLabel = styled.strong``;
 const OptionDetail = styled.span`
-  color: ${theme.color.textSubtle};
-  font-size: ${theme.fontSize.body};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.detail};
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 `;

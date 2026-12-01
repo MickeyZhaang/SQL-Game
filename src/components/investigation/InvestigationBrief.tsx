@@ -36,25 +36,25 @@ export function InvestigationBrief({
 
 const CaseFile = styled.section`
   max-width: ${theme.layout.contentMaxWidth};
-  margin: 0 auto 18px;
-  padding: ${theme.space[20]};
+  margin: 0 auto ${theme.space.lg};
+  padding: ${theme.space.xl};
   border: 1px solid ${theme.color.border};
   border-left: 3px solid ${theme.color.accent};
+  border-radius: ${theme.radius.default};
   background: ${theme.color.surfaceRaised};
 `;
 
 const BriefHeading = styled(Inline)`
   justify-content: space-between;
-  gap: ${theme.space[16]};
+  gap: ${theme.space.lg};
 `;
 
 const BriefTitle = styled(HeadingTwo)`
-  margin-top: 10px;
+  margin-top: ${theme.space.sm};
 `;
 
 const BriefCopy = styled(Body)`
-  max-width: 680px;
-  margin-top: 8px;
+  max-width: 42rem;
+  margin-top: ${theme.space.sm};
   color: ${theme.color.textSecondary};
-  line-height: 1.5;
 `;

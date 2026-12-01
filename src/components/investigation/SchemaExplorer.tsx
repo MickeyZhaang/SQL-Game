@@ -35,14 +35,14 @@ export function SchemaExplorer({ tables }: SchemaExplorerProps) {
 }
 
 const Schema = styled.aside`
-  padding: ${theme.space[18]} ${theme.space[14]};
+  padding: ${theme.space.lg} ${theme.space.md};
   border-right: 1px solid ${theme.color.border};
-  background: ${theme.color.surfaceSidebar};
+  background: ${theme.color.surface};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: ${theme.space[8]};
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: ${theme.space.sm};
     border-right: 0;
     border-bottom: 1px solid ${theme.color.border};
   }
@@ -57,10 +57,9 @@ const SchemaHeading = styled(Inline)`
 `;
 
 const TableCard = styled.section`
-  margin-top: 12px;
-  padding: ${theme.space[14]} ${theme.space[11]};
-  border: 1px solid ${theme.color.borderSubtle};
-  background: ${theme.color.surfaceCard};
+  margin-top: ${theme.space.md};
+  padding: ${theme.space.md} 0;
+  border-top: 1px solid ${theme.color.border};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     margin: 0;
@@ -70,24 +69,23 @@ const TableCard = styled.section`
 const TableName = styled(HeadingThree)``;
 
 const RecordCount = styled(Body)`
-  margin-top: 3px;
-  color: ${theme.color.textFaint};
-  font-size: ${theme.fontSize.small};
+  margin-top: ${theme.space.xs};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.small};
 `;
 
 const ColumnList = styled(UnorderedList)`
-  margin-top: 12px;
+  margin-top: ${theme.space.md};
 `;
 
 const ColumnItem = styled.li`
-  padding: 4px 0;
-  color: ${theme.color.textSchemaColumn};
-  font:
-    0.75rem ui-monospace,
-    monospace;
+  padding: ${theme.space.xs} 0;
+  color: ${theme.color.textSecondary};
+  font-family: ${theme.font.family.mono};
+  font-size: ${theme.font.size.small};
 
   &::before {
-    margin-right: 7px;
+    margin-right: ${theme.space.sm};
     color: ${theme.color.accent};
     content: "·";
   }

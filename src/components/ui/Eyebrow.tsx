@@ -7,9 +7,9 @@ export function Eyebrow(props: HTMLAttributes<HTMLParagraphElement>) {
 }
 
 const Label = styled.p`
-  margin-bottom: 9px;
-  color: ${theme.color.textSubtle};
-  font-size: ${theme.fontSize.eyebrow};
+  margin: 0;
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.label};
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: ${theme.font.tracking.caps};
 `;

@@ -7,7 +7,7 @@ export function Shortcut(props: HTMLAttributes<HTMLElement>) {
 }
 
 const Key = styled.kbd`
-  margin-left: 8px;
-  color: ${theme.color.accentDark};
+  margin-left: ${theme.space.sm};
+  color: ${theme.color.accentMuted};
   font-family: inherit;
 `;

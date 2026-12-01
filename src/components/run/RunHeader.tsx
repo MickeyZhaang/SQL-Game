@@ -21,9 +21,9 @@ const Header = styled.header`
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  gap: ${theme.space[24]};
+  gap: ${theme.space.xxl};
   max-width: ${theme.layout.contentMaxWidth};
-  margin: 0 auto 28px;
+  margin: 0 auto ${theme.space.xxl};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     justify-content: flex-start;
@@ -31,11 +31,11 @@ const Header = styled.header`
 `;
 
 const Controls = styled(Inline)`
-  gap: ${theme.space[10]};
+  gap: ${theme.space.sm};
   flex-wrap: wrap;
   justify-content: flex-end;
-  color: ${theme.color.textSubtle};
-  font-size: ${theme.fontSize.controls};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.detail};
 
   @media (max-width: ${theme.breakpoint.mobile}) {
     justify-content: flex-start;

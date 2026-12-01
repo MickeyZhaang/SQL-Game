@@ -49,12 +49,12 @@ const Input = styled.textarea`
   width: 100%;
   height: 100%;
   resize: vertical;
-  padding: ${theme.editor.padding};
+  padding: ${theme.space.xl};
   border: 0;
   outline: 0;
-  color: ${theme.editor.text};
-  background: ${theme.editor.background};
-  font-family: ${theme.editor.fontFamily};
-  font-size: ${theme.editor.fontSize};
-  line-height: ${theme.editor.lineHeight};
+  color: ${theme.color.text};
+  background: ${theme.color.canvas};
+  font-family: ${theme.font.family.mono};
+  font-size: ${theme.font.size.editor};
+  line-height: ${theme.font.lineHeight.code};
 `;

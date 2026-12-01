@@ -2,7 +2,13 @@ import type { HTMLAttributes, ReactNode } from "react";
 import styled from "styled-components";
 import { theme } from "./theme";
 
-type StatusTone = keyof typeof theme.statusToken.tone;
+type StatusTone = "neutral" | "success" | "danger";
+
+const toneColor: Record<StatusTone, string> = {
+  neutral: theme.color.textMuted,
+  success: theme.color.accent,
+  danger: theme.color.danger,
+};
 
 type StatusTokenProps = HTMLAttributes<HTMLSpanElement> & {
   children: ReactNode;
@@ -25,20 +31,20 @@ export function StatusToken({
 const Token = styled.span<{ $tone: StatusTone }>`
   display: inline-flex;
   align-items: center;
-  gap: ${theme.statusToken.gap};
-  padding: ${theme.statusToken.padding};
-  color: ${({ $tone }) => theme.statusToken.tone[$tone].text};
-  border: 1px solid ${({ $tone }) => theme.statusToken.tone[$tone].border};
-  border-radius: ${theme.statusToken.radius};
-  background: ${({ $tone }) => theme.statusToken.tone[$tone].background};
-  font-size: ${theme.statusToken.fontSize};
-  font-weight: ${theme.statusToken.fontWeight};
-  letter-spacing: ${theme.statusToken.letterSpacing};
+  gap: ${theme.space.sm};
+  padding: ${theme.space.xs} ${theme.space.sm};
+  color: ${({ $tone }) => toneColor[$tone]};
+  border: 1px solid currentColor;
+  border-radius: ${theme.radius.pill};
+  background: ${theme.color.surfaceRaised};
+  font-size: ${theme.font.size.small};
+  font-weight: 700;
+  letter-spacing: ${theme.font.tracking.caps};
 `;
 
 const Indicator = styled.span`
-  width: ${theme.statusToken.indicatorSize};
-  height: ${theme.statusToken.indicatorSize};
+  width: ${theme.space.xs};
+  height: ${theme.space.xs};
   border-radius: 50%;
   background: currentColor;
 `;

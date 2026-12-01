@@ -1,9 +1,4 @@
-export {
-  Button,
-  PrimaryButton,
-  ToolbarButton,
-  ToolbarPrimaryButton,
-} from "./Button";
+export { Button, PrimaryButton } from "./Button";
 export { Eyebrow } from "./Eyebrow";
 export { Modal, ModalContent, ModalHeading, ModalTitle } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
@@ -20,6 +15,8 @@ export {
   HeadingThree,
   HeadingTwo,
   Inline,
+  InsetPanel,
+  PanelHeader,
   Stack,
   Table,
   TableBody,

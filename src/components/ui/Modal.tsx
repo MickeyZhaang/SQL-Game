@@ -7,16 +7,9 @@ type ModalProps = HTMLAttributes<HTMLElement> & {
   children: ReactNode;
   labelledBy: string;
   onClose: () => void;
-  size?: "standard" | "wide";
 };
 
-export function Modal({
-  children,
-  labelledBy,
-  onClose,
-  size = "standard",
-  ...props
-}: ModalProps) {
+export function Modal({ children, labelledBy, onClose, ...props }: ModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -47,7 +40,6 @@ export function Modal({
         aria-modal="true"
         ref={dialogRef}
         role="dialog"
-        $size={size}
         {...props}
       >
         {children}
@@ -58,36 +50,31 @@ export function Modal({
 
 const Backdrop = styled.div`
   position: fixed;
-  z-index: ${theme.modal.backdrop.zIndex};
+  z-index: 10;
   inset: 0;
   display: grid;
   overflow-y: auto;
-  padding: ${theme.modal.backdrop.padding};
-  background: ${theme.modal.backdrop.background};
+  padding: ${theme.space.xl};
+  background: rgba(4, 5, 4, 0.72);
   place-items: center;
 `;
 
-const Dialog = styled.section<{ $size: "standard" | "wide" }>`
-  width: min(
-    100%,
-    ${({ $size }) =>
-      $size === "wide"
-        ? theme.modal.dialog.wideWidth
-        : theme.modal.dialog.standardWidth}
-  );
-  max-height: calc(100dvh - ${theme.modal.dialog.viewportInset});
+const Dialog = styled.section`
+  width: min(720px, calc(100vw - ${theme.space.xxxl}));
+  max-height: calc(100dvh - 40px);
   overflow: auto;
-  border: 1px solid ${theme.modal.dialog.border};
-  background: ${theme.modal.dialog.background};
-  box-shadow: ${theme.modal.dialog.shadow};
+  border: 1px solid ${theme.color.borderStrong};
+  border-radius: ${theme.radius.default};
+  background: ${theme.color.surface};
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
 `;
 
 export const ModalContent = styled(Stack)`
-  padding: ${theme.modal.content.padding};
+  padding: ${theme.space.xxl};
 `;
 
 export const ModalHeading = styled(Stack)`
-  gap: ${theme.modal.heading.gap};
+  gap: ${theme.space.sm};
 `;
 
 export const ModalTitle = styled(HeadingTwo)``;

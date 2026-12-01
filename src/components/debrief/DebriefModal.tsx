@@ -32,7 +32,7 @@ export function DebriefModal({
   world,
 }: DebriefModalProps) {
   return (
-    <Modal labelledBy="debrief-title" onClose={onClose} size="wide">
+    <Modal labelledBy="debrief-title" onClose={onClose}>
       <Dialog>
         <ModalHeading>
           <Eyebrow>RUN DEBRIEF</Eyebrow>
@@ -86,36 +86,35 @@ function Detail({ children, label }: { children: ReactNode; label: string }) {
 }
 
 const Dialog = styled(ModalContent)`
-  gap: ${theme.space[24]};
+  gap: ${theme.space.xxl};
 `;
 
 const ContentSection = styled(Stack)`
-  gap: ${theme.space[14]};
+  gap: ${theme.space.md};
 `;
 const SectionTitle = styled(HeadingThree)``;
 const StoryCopy = styled(Body)`
-  color: ${theme.color.textStory};
-  line-height: 1.55;
+  color: ${theme.color.textSecondary};
 `;
 const Details = styled(DataList)`
   display: grid;
-  gap: ${theme.space[14]};
+  gap: ${theme.space.md};
 `;
 const DetailRow = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: ${theme.space[12]};
+  gap: ${theme.space.md};
 `;
 const DetailName = styled(DataTerm)`
-  color: ${theme.color.textFaint};
-  font-size: ${theme.fontSize.small};
+  color: ${theme.color.textMuted};
+  font-size: ${theme.font.size.small};
 `;
 const DetailValue = styled(DataValue)`
   color: ${theme.color.text};
-  font-size: ${theme.fontSize.value};
+  font-size: ${theme.font.size.detail};
   text-align: right;
 `;
 const StorySection = styled(Stack)`
-  gap: ${theme.space[7]};
+  gap: ${theme.space.sm};
 `;

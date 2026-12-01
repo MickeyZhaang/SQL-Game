@@ -12,48 +12,33 @@ export function PrimaryButton(props: ButtonProps) {
   return <Primary {...props} />;
 }
 
-export function ToolbarButton(props: ButtonProps) {
-  return <ToolbarSecondary {...props} />;
-}
-
-export function ToolbarPrimaryButton(props: ButtonProps) {
-  return <ToolbarPrimary {...props} />;
-}
-
 const BaseButton = styled.button`
-  padding: ${theme.button.base.padding};
+  padding: ${theme.space.sm} ${theme.space.md};
   border: 1px solid;
-  border-radius: ${theme.button.base.radius};
+  border-radius: ${theme.radius.default};
   cursor: pointer;
-  font-size: ${theme.button.base.fontSize};
+  font-size: ${theme.font.size.button};
+  font-weight: 700;
+  letter-spacing: ${theme.font.tracking.caps};
+  text-transform: uppercase;
 
   &:hover {
-    border-color: ${theme.button.base.hoverBorder};
+    border-color: ${theme.color.accent};
   }
   &:disabled {
     cursor: not-allowed;
-    opacity: ${theme.button.base.disabledOpacity};
+    opacity: 0.5;
   }
 `;
 
 const Secondary = styled(BaseButton)`
-  color: ${theme.button.secondary.text};
-  border-color: ${theme.button.secondary.border};
-  background: ${theme.button.secondary.background};
+  color: ${theme.color.text};
+  border-color: ${theme.color.borderStrong};
+  background: transparent;
 `;
 
 const Primary = styled(BaseButton)`
-  color: ${theme.button.primary.text};
-  border-color: ${theme.button.primary.border};
-  background: ${theme.button.primary.background};
-  font-weight: ${theme.button.primary.fontWeight};
-`;
-
-const ToolbarSecondary = styled(Secondary)`
-  font-weight: ${theme.button.toolbar.fontWeight};
-  letter-spacing: ${theme.button.toolbar.letterSpacing};
-`;
-
-const ToolbarPrimary = styled(Primary)`
-  letter-spacing: ${theme.button.toolbar.letterSpacing};
+  color: ${theme.color.canvas};
+  border-color: ${theme.color.accent};
+  background: ${theme.color.accent};
 `;

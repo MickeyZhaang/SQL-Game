@@ -3,34 +3,32 @@ import { theme } from "./theme";
 
 type ProgressBarProps = {
   value: number;
-  variant?: "centered" | "edge";
 };
 
-export function ProgressBar({ value, variant = "centered" }: ProgressBarProps) {
+export function ProgressBar({ value }: ProgressBarProps) {
   return (
-    <Track $variant={variant}>
+    <Track>
       <Fill $value={value} />
     </Track>
   );
 }
 
-const Track = styled.div<{ $variant: "centered" | "edge" }>`
-  width: ${({ $variant }) => theme.progressBar[$variant].width};
-  height: ${({ $variant }) => theme.progressBar[$variant].height};
-  margin: ${({ $variant }) => theme.progressBar[$variant].margin};
+const Track = styled.div`
+  width: 100%;
+  height: ${theme.space.xs};
   overflow: hidden;
-  background: ${theme.progressBar.track};
+  background: ${theme.color.border};
 `;
 
 const Fill = styled.span<{ $value: number }>`
   display: block;
   width: 100%;
   height: 100%;
-  background: ${theme.progressBar.fill};
+  background: ${theme.color.accent};
   transform: scaleX(
     ${({ $value }) => Math.max(0, Math.min(100, $value)) / 100}
   );
   transform-origin: left center;
-  transition: ${theme.progressBar.transition};
+  transition: transform 140ms linear;
   will-change: transform;
 `;
