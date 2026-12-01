@@ -35,3 +35,12 @@ export function rotate<T>(values: readonly T[], offset: number) {
   const start = ((offset % values.length) + values.length) % values.length;
   return [...values.slice(start), ...values.slice(0, start)];
 }
+
+export function shuffle<T>(random: () => number, values: readonly T[]) {
+  const shuffled = [...values];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+  }
+  return shuffled;
+}

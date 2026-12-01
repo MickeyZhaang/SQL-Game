@@ -1,5 +1,5 @@
-import type { DomainSpec } from "./domains";
-import { choose, hash, integer, randomFor, rotate } from "./random";
+import type { DomainSpec, TableSpec } from "./domains";
+import { choose, hash, integer, randomFor, shuffle } from "./random";
 import type { Difficulty, ObjectiveFamily } from "./types";
 import { generationVersion } from "./types";
 import {
@@ -7,8 +7,12 @@ import {
   candidate,
   columnLabel,
   columnsOfKind,
+  describeColumns,
   literal,
   measureLabel,
+  projection,
+  projectionLabels,
+  selectList,
   tableByName,
   valuesFor,
 } from "./questions/helpers";
@@ -58,12 +62,19 @@ export function buildObjectiveCandidates(
 ) {
   const families = familiesByDifficulty[mode];
   const preferred = familyForSeed(seed, mode);
-  const familyOrder = rotate(families, families.indexOf(preferred));
+  const remainingFamilies = families.filter((family) => family !== preferred);
+  const familyOrder = [
+    preferred,
+    ...shuffle(
+      randomFor(`${seed}:${generationVersion}:${mode}:family-order`),
+      remainingFamilies,
+    ),
+  ];
   return familyOrder.flatMap((family) => {
     const candidates = buildFamily(family, seed, mode, domain, dataset);
-    return rotate(
+    return shuffle(
+      randomFor(`${seed}:${generationVersion}:${family}:candidate-order`),
       candidates,
-      hash(`${seed}:${generationVersion}:${family}:candidate`),
     );
   });
 }
@@ -86,17 +97,31 @@ function buildFamily(
       const value = choose(random, valuesFor(dataset, reference));
       if (value === undefined) return [];
       const display = reference.table.displayColumn;
+      const plan = withOptionalContext(
+        seed,
+        family,
+        reference.table,
+        reference.table.name,
+        [display, reference.column.name],
+        [
+          { expression: display, label: columnLabel(reference.table, display) },
+          {
+            expression: reference.column.name,
+            label: reference.column.label,
+          },
+        ],
+      );
       return [
         candidate(
           seed,
           mode,
           family,
           `Filter ${reference.table.plural}`,
-          `Return the ${columnLabel(reference.table, display)} and ${reference.column.label} for every ${reference.table.singular} where ${reference.column.label} is ${String(value)}.`,
-          `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} WHERE ${reference.column.name} = ${literal(value)};`,
-          2,
+          `Return ${describeColumns(projectionLabels(plan))} for every ${reference.table.singular} where ${reference.column.label} is ${String(value)}.`,
+          `SELECT ${selectList(plan)} FROM ${reference.table.name} WHERE ${reference.column.name} = ${literal(value)};`,
+          plan.fields.length,
           answer(
-            [columnLabel(reference.table, display), reference.column.label],
+            projectionLabels(plan),
             `One row per matching ${reference.table.singular}.`,
           ),
         ),
@@ -107,16 +132,30 @@ function buildFamily(
     return measures.map((reference) => {
       const limit = integer(random, 3, 7);
       const display = reference.table.displayColumn;
+      const plan = withOptionalContext(
+        seed,
+        family,
+        reference.table,
+        reference.table.name,
+        [display, reference.column.name],
+        [
+          { expression: display, label: columnLabel(reference.table, display) },
+          {
+            expression: reference.column.name,
+            label: measureLabel(reference),
+          },
+        ],
+      );
       return candidate(
         seed,
         mode,
         family,
         `Inspect the largest ${reference.table.plural}`,
-        `Return the ${columnLabel(reference.table, display)} and ${measureLabel(reference)} for the ${limit} ${reference.table.plural} with the highest ${measureLabel(reference)}.`,
-        `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} ORDER BY ${reference.column.name} DESC, ${display} ASC LIMIT ${limit};`,
-        2,
+        `Return ${describeColumns(projectionLabels(plan))} for the ${limit} ${reference.table.plural} with the highest ${measureLabel(reference)}.`,
+        `SELECT ${selectList(plan)} FROM ${reference.table.name} ORDER BY ${reference.column.name} DESC, ${display} ASC LIMIT ${limit};`,
+        plan.fields.length,
         answer(
-          [columnLabel(reference.table, display), measureLabel(reference)],
+          projectionLabels(plan),
           `One row per selected ${reference.table.singular}; return exactly ${limit} rows.`,
           `Highest ${measureLabel(reference)} first; ties by ${columnLabel(reference.table, display)} ascending.`,
         ),
@@ -135,17 +174,31 @@ function buildFamily(
         values[Math.floor(values.length * (useUpperRange ? 0.7 : 0.3))];
       const operator = useUpperRange ? ">=" : "<=";
       const display = reference.table.displayColumn;
+      const plan = withOptionalContext(
+        seed,
+        family,
+        reference.table,
+        reference.table.name,
+        [display, reference.column.name],
+        [
+          { expression: display, label: columnLabel(reference.table, display) },
+          {
+            expression: reference.column.name,
+            label: measureLabel(reference),
+          },
+        ],
+      );
       return [
         candidate(
           seed,
           mode,
           family,
           `Inspect ${reference.table.plural} by ${measureLabel(reference)}`,
-          `Return the ${columnLabel(reference.table, display)} and ${measureLabel(reference)} for every ${reference.table.singular} where ${measureLabel(reference)} is ${operator === ">=" ? "at least" : "at most"} ${threshold}.`,
-          `SELECT ${display}, ${reference.column.name} FROM ${reference.table.name} WHERE ${reference.column.name} ${operator} ${threshold};`,
-          2,
+          `Return ${describeColumns(projectionLabels(plan))} for every ${reference.table.singular} where ${measureLabel(reference)} is ${operator === ">=" ? "at least" : "at most"} ${threshold}.`,
+          `SELECT ${selectList(plan)} FROM ${reference.table.name} WHERE ${reference.column.name} ${operator} ${threshold};`,
+          plan.fields.length,
           answer(
-            [columnLabel(reference.table, display), measureLabel(reference)],
+            projectionLabels(plan),
             `One row per matching ${reference.table.singular}.`,
           ),
         ),
@@ -608,4 +661,32 @@ function buildFamily(
     );
 
   return [];
+}
+
+function withOptionalContext(
+  seed: string,
+  family: ObjectiveFamily,
+  table: TableSpec,
+  alias: string,
+  excluded: readonly string[],
+  required: readonly { expression: string; label: string }[],
+) {
+  const random = randomFor(
+    `${seed}:${generationVersion}:${family}:projection:${table.name}:${alias}`,
+  );
+  const eligible = table.columns.filter(
+    (column) => !excluded.includes(column.name),
+  );
+  const optional = random() < 0.5 ? choose(random, eligible) : undefined;
+  return projection([
+    ...required,
+    ...(optional
+      ? [
+          {
+            expression: `${alias}.${optional.name}`,
+            label: optional.label,
+          },
+        ]
+      : []),
+  ]);
 }

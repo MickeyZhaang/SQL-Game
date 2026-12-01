@@ -10,8 +10,28 @@ export function buildDataset(
 ): { dataset: DatasetTable[]; loads: TableLoad[] } {
   const dataset: DatasetTable[] = [];
   const loads: TableLoad[] = [];
+  const tablesByName = new Map(
+    domain.tables.map((table) => [table.name, table]),
+  );
+  const generatedTables = new Set<string>();
+  const pending = new Set(domain.tables.map((table) => table.name));
 
-  for (const table of domain.tables) {
+  while (pending.size) {
+    const table = [...pending]
+      .map((name) => tablesByName.get(name))
+      .find(
+        (candidate) =>
+          candidate &&
+          domain.relationships
+            .filter(
+              (relationship) => relationship.childTable === candidate.name,
+            )
+            .every((relationship) =>
+              generatedTables.has(relationship.parentTable),
+            ),
+      );
+    if (!table)
+      throw new Error(`Domain ${domain.id} has cyclic table dependencies.`);
     const relationships = domain.relationships.filter(
       (relationship) => relationship.childTable === table.name,
     );
@@ -54,6 +74,8 @@ export function buildDataset(
     });
     const placeholders = columnNames.map(() => "?").join(", ");
     dataset.push({ name: table.name, columns: columnNames, rows });
+    generatedTables.add(table.name);
+    pending.delete(table.name);
     loads.push({
       create: `CREATE TABLE ${table.name} (${columnNames
         .map((column) => `${column} ${sqlType(table.columns, column)}`)

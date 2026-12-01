@@ -14,6 +14,15 @@ export type ColumnReference = {
   column: ColumnSpec;
 };
 
+export type ProjectionField = {
+  expression: string;
+  label: string;
+};
+
+export type ProjectionPlan = {
+  fields: readonly ProjectionField[];
+};
+
 export function candidate(
   seed: string,
   mode: Difficulty,
@@ -26,6 +35,10 @@ export function candidate(
   order: Objective["order"] = "irrelevant",
   numericPrecision?: readonly NumericPrecisionRule[],
 ): ObjectiveCandidate {
+  if (expectedColumns !== answer.columns.length)
+    throw new Error(
+      `${family} declared ${expectedColumns} columns but describes ${answer.columns.length}.`,
+    );
   return {
     objective: {
       id: `${family}-${hash(`${seed}:${solution}`).toString(16)}`,
@@ -51,6 +64,24 @@ export function answer(
   valueNotes?: readonly string[],
 ): AnswerSpecification {
   return { columns, rowMeaning, ordering, valueNotes };
+}
+
+export function projection(fields: readonly ProjectionField[]): ProjectionPlan {
+  return { fields };
+}
+
+export function selectList(plan: ProjectionPlan) {
+  return plan.fields.map((field) => field.expression).join(", ");
+}
+
+export function projectionLabels(plan: ProjectionPlan) {
+  return plan.fields.map((field) => field.label);
+}
+
+export function describeColumns(labels: readonly string[]) {
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  return `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`;
 }
 
 export function columnsOfKind(domain: DomainSpec, kind: ColumnSpec["kind"]) {
