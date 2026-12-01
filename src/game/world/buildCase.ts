@@ -3,11 +3,13 @@ import { buildObjectiveCandidates } from "../questions";
 import { hash, randomFor, shuffle } from "../random";
 import { generationVersion, type Difficulty } from "../types";
 import { buildDataset } from "./buildDataset";
+import { withTopology } from "./topology";
 import type { GeneratedCase } from "./types";
 
 export function buildCase(seed: string, mode: Difficulty): GeneratedCase {
-  const domain =
+  const selectedDomain =
     domains[hash(`${seed}:${generationVersion}:domain`) % domains.length];
+  const domain = withTopology(seed, selectedDomain);
   const { dataset, loads } = buildDataset(seed, domain);
   const candidates = buildObjectiveCandidates(seed, mode, domain, dataset);
   const tables = shuffle(

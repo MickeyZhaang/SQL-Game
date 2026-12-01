@@ -30,14 +30,14 @@ export function candidate(
   title: string,
   prompt: string,
   solution: string,
-  expectedColumns: number,
+  declaredColumns: number,
   answer: AnswerSpecification,
   order: Objective["order"] = "irrelevant",
   numericPrecision?: readonly NumericPrecisionRule[],
 ): ObjectiveCandidate {
-  if (expectedColumns !== answer.columns.length)
+  if (declaredColumns !== answer.columns.length)
     throw new Error(
-      `${family} declared ${expectedColumns} columns but describes ${answer.columns.length}.`,
+      `${family} declared ${declaredColumns} columns but describes ${answer.columns.length}.`,
     );
   return {
     objective: {
@@ -52,7 +52,7 @@ export function candidate(
     solution,
     minimumRows: 1,
     maximumRows: family === "related-filter" ? 120 : 80,
-    expectedColumns,
+    expectedColumns: answer.columns.length,
     numericPrecision,
   };
 }

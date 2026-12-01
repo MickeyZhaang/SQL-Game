@@ -1,4 +1,5 @@
 import initSqlJs from "sql.js";
+import { domains as configuredDomains } from "../src/game/domains";
 import { buildCase } from "../src/game/world/buildCase";
 import type { Difficulty, ObjectiveFamily } from "../src/game/types";
 import { isReadOnlyQuery, matchesExpected } from "../src/game/validation";
@@ -8,12 +9,22 @@ const expectedFamilyCounts: Record<Difficulty, number> = {
   medium: 6,
   hard: 6,
 };
+const expectedTopologyCount =
+  configuredDomains.length +
+  configuredDomains.filter((domain) => domain.topology === "operational")
+    .length;
 
 const SQL = await initSqlJs();
 const modes: Difficulty[] = ["easy", "medium", "hard"];
 const report: Record<
   string,
-  { domains: number; families: number; runs: number }
+  {
+    domains: number;
+    families: number;
+    projectionWidths: number[];
+    runs: number;
+    topologies: number;
+  }
 > = {};
 const averageSolutionVariants = new Set<"raw" | "rounded">();
 
@@ -67,6 +78,8 @@ function tablePath(solution: string) {
 for (const mode of modes) {
   const domains = new Set<string>();
   const families = new Set<ObjectiveFamily>();
+  const projectionWidths = new Set<number>();
+  const topologies = new Set<string>();
   for (let index = 0; index < 240; index += 1) {
     const seed = `audit-${index}`;
     const generated = buildCase(seed, mode);
@@ -106,18 +119,29 @@ for (const mode of modes) {
           if (
             !generated.world.relationships.some(
               (relationship) =>
-                relationship.fromTable === source &&
-                relationship.toTable === target,
+                (relationship.fromTable === source &&
+                  relationship.toTable === target) ||
+                (relationship.fromTable === target &&
+                  relationship.toTable === source),
             )
           )
             throw new Error(
-              `${mode}:${seed}:${candidate.objective.family} can multiply ${source} rows through ${target}.`,
+              `${mode}:${seed}:${candidate.objective.family} joined unrelated ${source} and ${target} tables.`,
             );
         }
       }
     }
 
     domains.add(generated.world.caseId);
+    topologies.add(
+      generated.world.relationships
+        .map(
+          (relationship) =>
+            `${relationship.fromTable}.${relationship.fromColumn}->${relationship.toTable}.${relationship.toColumn}`,
+        )
+        .sort()
+        .join("|"),
+    );
     const database = new SQL.Database();
     for (const load of generated.loads) {
       database.run(load.create);
@@ -190,6 +214,7 @@ for (const mode of modes) {
     }
     database.close();
     families.add(selected.objective.family);
+    projectionWidths.add(selected.expectedColumns);
   }
 
   if (domains.size !== 12)
@@ -198,7 +223,17 @@ for (const mode of modes) {
     throw new Error(
       `${mode} reached ${families.size} of ${expectedFamilyCounts[mode]} families.`,
     );
-  report[mode] = { runs: 240, domains: domains.size, families: families.size };
+  if (topologies.size !== expectedTopologyCount)
+    throw new Error(
+      `${mode} reached ${topologies.size} of ${expectedTopologyCount} topology variants.`,
+    );
+  report[mode] = {
+    runs: 240,
+    domains: domains.size,
+    families: families.size,
+    projectionWidths: [...projectionWidths].sort((left, right) => left - right),
+    topologies: topologies.size,
+  };
 }
 
 if (averageSolutionVariants.size !== 2)

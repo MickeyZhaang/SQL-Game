@@ -52,6 +52,7 @@ export type DomainSpec = {
   name: string;
   summary: string;
   story: string;
+  topology?: "operational";
   tables: readonly TableSpec[];
   relationships: readonly RelationshipSpec[];
 };

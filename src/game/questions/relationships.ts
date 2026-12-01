@@ -1,6 +1,6 @@
 import type { DomainSpec } from "../domains";
 
-type PathStep = {
+export type JoinStep = {
   currentTable: string;
   nextTable: string;
   childTable: string;
@@ -9,9 +9,13 @@ type PathStep = {
   parentColumn: string;
 };
 
-type JoinPlan = {
+export type JoinPlan = {
   from: string;
   aliases: Map<string, string>;
+};
+
+type JoinPlanOptions = {
+  direction?: "forward" | "reverse";
 };
 
 export function hasSingleTargetPerSource(
@@ -20,7 +24,7 @@ export function hasSingleTargetPerSource(
   targetTable: string,
 ) {
   if (sourceTable === targetTable) return true;
-  const path = findPath(domain, sourceTable, targetTable);
+  const path = findJoinPath(domain, sourceTable, targetTable);
   return Boolean(path?.every((step) => step.currentTable === step.childTable));
 }
 
@@ -29,32 +33,45 @@ export function joinPlan(
   startTable: string,
   targetTable: string,
   joinType = "JOIN",
+  options: JoinPlanOptions = {},
 ): JoinPlan | undefined {
   if (startTable === targetTable)
     return {
       from: `FROM ${startTable} t0`,
       aliases: new Map([[startTable, "t0"]]),
     };
-  const path = findPath(domain, startTable, targetTable);
+  const path = findJoinPath(domain, startTable, targetTable);
   if (!path) return undefined;
-  const aliases = new Map<string, string>([[startTable, "t0"]]);
-  const clauses = [`FROM ${startTable} t0`];
-  path.forEach((step, index) => {
-    const currentAlias = aliases.get(step.currentTable);
+  const reverse = joinType === "JOIN" && options.direction === "reverse";
+  const steps = reverse ? [...path].reverse() : path;
+  const sourceTable = reverse ? targetTable : startTable;
+  const aliases = new Map<string, string>([[sourceTable, "t0"]]);
+  const clauses = [`FROM ${sourceTable} t0`];
+  steps.forEach((step, index) => {
+    const nextTable = reverse ? step.currentTable : step.nextTable;
     const nextAlias = `t${index + 1}`;
-    if (!currentAlias) throw new Error("A join path lost its current alias.");
-    aliases.set(step.nextTable, nextAlias);
-    const condition =
-      step.currentTable === step.childTable
-        ? `${currentAlias}.${step.childColumn} = ${nextAlias}.${step.parentColumn}`
-        : `${nextAlias}.${step.childColumn} = ${currentAlias}.${step.parentColumn}`;
-    clauses.push(`${joinType} ${step.nextTable} ${nextAlias} ON ${condition}`);
+    aliases.set(nextTable, nextAlias);
+    const childAlias =
+      aliases.get(step.childTable) ??
+      (step.childTable === nextTable ? nextAlias : undefined);
+    const parentAlias =
+      aliases.get(step.parentTable) ??
+      (step.parentTable === nextTable ? nextAlias : undefined);
+    if (!childAlias || !parentAlias)
+      throw new Error("A join path lost a relationship alias.");
+    clauses.push(
+      `${joinType} ${nextTable} ${nextAlias} ON ${childAlias}.${step.childColumn} = ${parentAlias}.${step.parentColumn}`,
+    );
   });
   return { from: clauses.join(" "), aliases };
 }
 
-function findPath(domain: DomainSpec, startTable: string, targetTable: string) {
-  const queue: Array<{ table: string; path: PathStep[] }> = [
+export function findJoinPath(
+  domain: DomainSpec,
+  startTable: string,
+  targetTable: string,
+) {
+  const queue: Array<{ table: string; path: JoinStep[] }> = [
     { table: startTable, path: [] },
   ];
   const visited = new Set([startTable]);
@@ -69,7 +86,7 @@ function findPath(domain: DomainSpec, startTable: string, targetTable: string) {
             ? relationship.childTable
             : undefined;
       if (!nextTable || visited.has(nextTable)) continue;
-      const step: PathStep = {
+      const step: JoinStep = {
         currentTable: current.table,
         nextTable,
         childTable: relationship.childTable,

@@ -228,7 +228,13 @@ function buildFamily(
     return categories.flatMap((reference) =>
       tables.flatMap((target) => {
         if (target.name === reference.table.name) return [];
-        const join = joinPlan(domain, reference.table.name, target.name);
+        const join = renderedJoin(
+          seed,
+          family,
+          domain,
+          reference.table.name,
+          target.name,
+        );
         if (!join) return [];
         const value = choose(random, valuesFor(dataset, reference));
         if (value === undefined) return [];
@@ -268,7 +274,9 @@ function buildFamily(
           )
         )
           return [];
-        const join = joinPlan(
+        const join = renderedJoin(
+          seed,
+          family,
           domain,
           measureReference.table.name,
           categoryReference.table.name,
@@ -291,20 +299,31 @@ function buildFamily(
           family === "group-average"
             ? " Average values are compared to two decimal places; rounding in your query is optional."
             : "";
+        const plan = withOptionalAggregate(
+          seed,
+          family,
+          `${measureReference.table.name}:${categoryReference.table.name}`,
+          [
+            {
+              expression: `${categoryAlias}.${categoryReference.column.name}`,
+              label: categoryReference.column.label,
+            },
+            { expression, label: `${noun} ${measureLabel(measureReference)}` },
+          ],
+          `COUNT(${measureAlias}.id)`,
+          `${measureReference.table.singular} count`,
+        );
         return [
           candidate(
             seed,
             mode,
             family,
             `Compare ${measureReference.table.plural} by ${categoryReference.column.label}`,
-            `Return each ${categoryReference.column.label} represented by matching ${measureReference.table.plural} and its ${noun} ${measureLabel(measureReference)}.${precisionNote}`,
-            `SELECT ${categoryAlias}.${categoryReference.column.name}, ${expression} ${join.from} GROUP BY ${categoryAlias}.${categoryReference.column.name};`,
-            2,
+            `Return ${describeColumns(projectionLabels(plan))} for each ${categoryReference.column.label} represented by matching ${measureReference.table.plural}.${precisionNote}`,
+            `SELECT ${selectList(plan)} ${join.from} GROUP BY ${categoryAlias}.${categoryReference.column.name};`,
+            plan.fields.length,
             answer(
-              [
-                categoryReference.column.label,
-                `${noun} ${measureLabel(measureReference)}`,
-              ],
+              projectionLabels(plan),
               `One row per ${categoryReference.column.label} represented by at least one matching ${measureReference.table.singular}. Each ${measureReference.table.singular} contributes once.`,
               undefined,
               family === "group-average"
@@ -374,7 +393,9 @@ function buildFamily(
           )
         )
           return [];
-        const join = joinPlan(
+        const join = renderedJoin(
+          seed,
+          family,
           domain,
           measureReference.table.name,
           categoryReference.table.name,
@@ -418,34 +439,56 @@ function buildFamily(
           )
         )
           return [];
-        const join = joinPlan(domain, measureReference.table.name, target.name);
+        const join = renderedJoin(
+          seed,
+          family,
+          domain,
+          measureReference.table.name,
+          target.name,
+        );
         if (!join) return [];
         const measureAlias = join.aliases.get(measureReference.table.name);
         const targetAlias = join.aliases.get(target.name);
         if (!measureAlias || !targetAlias) return [];
         const limit = integer(random, 3, 6);
         const totals = `SELECT ${targetAlias}.${target.displayColumn} AS label, SUM(${measureAlias}.${measureReference.column.name}) AS total ${join.from} GROUP BY ${targetAlias}.id`;
-        if (family === "top-groups")
+        if (family === "top-groups") {
+          const plan = withOptionalAggregate(
+            seed,
+            family,
+            `${measureReference.table.name}:${target.name}`,
+            [
+              {
+                expression: "label",
+                label: columnLabel(target, target.displayColumn),
+              },
+              {
+                expression: "total",
+                label: `total ${measureLabel(measureReference)}`,
+              },
+            ],
+            "record_count",
+            `${measureReference.table.singular} count`,
+          );
+          const projectedTotals = `SELECT ${targetAlias}.${target.displayColumn} AS label, SUM(${measureAlias}.${measureReference.column.name}) AS total, COUNT(${measureAlias}.id) AS record_count ${join.from} GROUP BY ${targetAlias}.id`;
           return [
             candidate(
               seed,
               mode,
               family,
               `Find the largest ${target.plural}`,
-              `Return the ${columnLabel(target, target.displayColumn)} and total ${measureLabel(measureReference)} for the ${limit} ${target.plural} with the highest totals.`,
-              `${totals} ORDER BY total DESC, label ASC LIMIT ${limit};`,
-              2,
+              `Return ${describeColumns(projectionLabels(plan))} for the ${limit} ${target.plural} with the highest totals.`,
+              `WITH totals AS (${projectedTotals}) SELECT ${selectList(plan)} FROM totals ORDER BY total DESC, label ASC LIMIT ${limit};`,
+              plan.fields.length,
               answer(
-                [
-                  columnLabel(target, target.displayColumn),
-                  `total ${measureLabel(measureReference)}`,
-                ],
+                projectionLabels(plan),
                 `One row per selected ${target.singular}; only ${target.plural} with at least one related ${measureReference.table.singular} are considered. Return exactly ${limit} rows.`,
                 `Highest total first; ties by ${columnLabel(target, target.displayColumn)} ascending.`,
               ),
               "required",
             ),
           ];
+        }
         if (family === "ranked-groups")
           return [
             candidate(
@@ -554,7 +597,13 @@ function buildFamily(
     return categories.flatMap((reference) =>
       tables.flatMap((target) => {
         if (target.name === reference.table.name) return [];
-        const join = joinPlan(domain, reference.table.name, target.name);
+        const join = renderedJoin(
+          seed,
+          family,
+          domain,
+          reference.table.name,
+          target.name,
+        );
         if (!join) return [];
         const categoryAlias = join.aliases.get(reference.table.name);
         const targetAlias = join.aliases.get(target.name);
@@ -589,7 +638,9 @@ function buildFamily(
           )
         )
           return [];
-        const join = joinPlan(
+        const join = renderedJoin(
+          seed,
+          family,
           domain,
           measureReference.table.name,
           dateReference.table.name,
@@ -631,7 +682,13 @@ function buildFamily(
           )
         )
           return [];
-        const join = joinPlan(domain, dateReference.table.name, target.name);
+        const join = renderedJoin(
+          seed,
+          family,
+          domain,
+          dateReference.table.name,
+          target.name,
+        );
         if (!join) return [];
         const dateAlias = join.aliases.get(dateReference.table.name);
         const targetAlias = join.aliases.get(target.name);
@@ -689,4 +746,35 @@ function withOptionalContext(
         ]
       : []),
   ]);
+}
+
+function renderedJoin(
+  seed: string,
+  family: ObjectiveFamily,
+  domain: DomainSpec,
+  startTable: string,
+  targetTable: string,
+) {
+  const direction =
+    randomFor(
+      `${seed}:${generationVersion}:${family}:join-render:${startTable}:${targetTable}`,
+    )() < 0.5
+      ? "forward"
+      : "reverse";
+  return joinPlan(domain, startTable, targetTable, "JOIN", { direction });
+}
+
+function withOptionalAggregate(
+  seed: string,
+  family: ObjectiveFamily,
+  scope: string,
+  required: readonly { expression: string; label: string }[],
+  expression: string,
+  label: string,
+) {
+  const include =
+    randomFor(
+      `${seed}:${generationVersion}:${family}:projection:${scope}:aggregate`,
+    )() < 0.5;
+  return projection([...required, ...(include ? [{ expression, label }] : [])]);
 }

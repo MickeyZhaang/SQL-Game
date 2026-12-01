@@ -101,6 +101,7 @@ function operationalDomain({
     name,
     summary,
     story,
+    topology: "operational",
     tables: [
       {
         name: entity,
