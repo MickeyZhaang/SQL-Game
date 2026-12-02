@@ -46,7 +46,7 @@ export function RunHeader({
                 {longestStreak}
               </IconStat>
             </Tooltip>
-            <Tooltip label={`Credits: ${currency}`}>
+            <Tooltip label={`Coins: ${currency}`}>
               <IconStat>
                 <StatIcon viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />

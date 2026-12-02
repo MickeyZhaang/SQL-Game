@@ -50,7 +50,7 @@ export function DifficultyModal({
               Roguelite <Tag>Beta</Tag>
             </OptionLabel>
             <OptionDetail>
-              Build a streak, earn credits, and face changing difficulty
+              Build a streak, earn coins, and face changing difficulty
             </OptionDetail>
           </OptionButton>
           <OptionButton
