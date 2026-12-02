@@ -67,6 +67,7 @@ export function Tooltip({
       <Tip
         id={id}
         role="tooltip"
+        $active={active}
         $vertical={placement.vertical}
         $horizontal={placement.horizontal}
       >
@@ -92,6 +93,7 @@ const Trigger = styled.span`
 `;
 
 const Tip = styled.span<{
+  $active: boolean;
   $vertical: "above" | "below";
   $horizontal: "left" | "right";
 }>`
@@ -112,11 +114,7 @@ const Tip = styled.span<{
   background: ${theme.color.surfaceRaised};
   font-size: ${theme.font.size.small};
   line-height: ${theme.font.lineHeight.body};
-  opacity: 0;
+  opacity: ${({ $active }) => ($active ? 1 : 0)};
   pointer-events: none;
-  visibility: hidden;
-  ${Anchor}:hover &, ${Anchor}:focus-within & {
-    opacity: 1;
-    visibility: visible;
-  }
+  visibility: ${({ $active }) => ($active ? "visible" : "hidden")};
 `;
